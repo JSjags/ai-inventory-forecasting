@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: AI Inventory Forecasting - ML Service (FastAPI)
+  version: 0.1.0-draft
+  description: |
+    INTERNAL service. Only the Go API calls it. Not exposed to the internet; every request except /health must carry
+    the shared key in `X-Internal-Key` (thesis 3.4.11, TC13). The ML service stores no data of its own.
+    Contract for thesis Table 3.8 (`/extract`, `/forecast`, `/health`). FastAPI generates the live spec at /openapi.json;
+    CI must diff it against this file (see docs/TESTING_AND_EVALUATION.md).
+servers:
+  - url: http://ml:8000
+    description: docker compose network
+security:
+  - internalKey: []
+paths:
+  /extract:
+    post:
+      operationId: extract
+      summary: Run the AfroXLMR token-classification model on one note and return labelled spans
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ExtractRequest'}}}
+      responses:
+        '200': {description: Labelled spans, content: {application/json: {schema: {$ref: '#/components/schemas/ExtractResponse'}}}}
+        '401': {description: Missing or wrong internal key}
+        '422': {description: Invalid body}
+        '503': {description: Model not loaded}
+  /forecast:
+    post:
+      operationId: forecast
+      summary: Daily forecasts for a batch of product sales series (cold-start rules applied per product)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ForecastRequest'}}}
+      responses:
+        '200': {description: Forecasts per product, content: {application/json: {schema: {$ref: '#/components/schemas/ForecastResponse'}}}}
+        '401': {description: Missing or wrong internal key}
+        '422': {description: Invalid body}
+  /health:
+    get:
+      operationId: health
+      summary: Is the service running and which model versions are loaded
+      security: []
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Health'}}}}
+        '4XX': {description: Not applicable (health never rejects)}
+components:
+  securitySchemes:
+    internalKey: {type: apiKey, in: header, name: X-Internal-Key}
+  schemas:
+    ExtractRequest:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string, minLength: 1, maxLength: 1000, example: 'I don sell 4 pack Peak milk, 2,500 each'}
+    Span:
+      type: object
+      required: [type, text, start, end]
+      properties:
+        type: {type: string, enum: [ITEM, QTY, UNIT, PRICE, AMOUNT]}
+        text: {type: string}
+        start: {type: integer, description: 'Character offset (inclusive)'}
+        end: {type: integer, description: 'Character offset (exclusive)'}
+    ExtractResponse:
+      type: object
+      required: [spans, model_version]
+      properties:
+        spans: {type: array, items: {$ref: '#/components/schemas/Span'}}
+        model_version: {type: string, example: afroxlmr-v1}
+    SalesSeries:
+      type: object
+      required: [product_id, dates, units]
+      properties:
+        product_id: {type: integer, format: int64}
+        dates: {type: array, items: {type: string, format: date}}
+        units: {type: array, items: {type: number}, description: 'Base units per day; zero-filled; same length as dates'}
+        expected_weekly_sales:
+          type: number
+          nullable: true
+          x-derived: true
+          description: |
+            ADDITIVE field (not in the thesis example body). Needed by cold-start rule 1 (forecast = expected_weekly_sales / 7
+            until the first sale). See OPEN_QUESTIONS B3.
+    ForecastRequest:
+      type: object
+      required: [horizon, series]
+      properties:
+        horizon: {type: integer, minimum: 1, maximum: 60, example: 9, description: Largest L + R among the shop's products}
+        series: {type: array, items: {$ref: '#/components/schemas/SalesSeries'}}
+    ProductForecast:
+      type: object
+      required: [product_id, values, method]
+      properties:
+        product_id: {type: integer, format: int64}
+        values: {type: array, items: {type: number}, example: [5, 4, 4, 5, 6, 7, 5, 4, 4]}
+        method:
+          type: string
+          enum: [expected_weekly, average_to_date, seasonal_naive, lightgbm, prophet]
+          x-derived: true
+          description: Which cold-start stage / model produced the values (stored in forecasts.model_name)
+        limited_history: {type: boolean, x-derived: true}
+    ForecastResponse:
+      type: object
+      required: [model_version, forecasts]
+      properties:
+        model_version: {type: string}
+        forecasts: {type: array, items: {$ref: '#/components/schemas/ProductForecast'}}
+    Health:
+      type: object
+      properties:
+        status: {type: string, example: ok}
+        models:
+          type: object
+          additionalProperties: {type: string}
+          example: {extract: afroxlmr-v1, forecast: lightgbm-v1}

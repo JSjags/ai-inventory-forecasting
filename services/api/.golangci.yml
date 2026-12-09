@@ -1,0 +1,6 @@
+version: "2"
+linters:
+  default: standard
+  enable: [errcheck, govet, staticcheck, unused, ineffassign, misspell, gosec, bodyclose, noctx]
+run:
+  timeout: 3m

@@ -1,0 +1,84 @@
+# Values stated in Chapter 3 that Jesse has NOT yet confirmed (docs/OPEN_QUESTIONS.md, section A).
+# They are used as-is, exactly as the thesis states them. Code must read them from config/env,
+# never hard-code them, so a confirmed change is a one-line edit.
+# status: assumed | confirmed.  Flip to `confirmed` (with date) when Jesse decides; do NOT change `value` silently.
+assumptions:
+  - id: A1
+    name: notes_split_english_pidgin_mixed
+    value: {english: 200, pidgin: 200, mixed: 100}
+    thesis: "3.5.5"
+    used_in: [docs/ML_PLAN.md, services/ml/pipelines/notes]
+    status: assumed
+  - id: A2
+    name: near_duplicate_jaccard_threshold
+    value: 0.8
+    thesis: "3.5.5"
+    used_in: [services/ml/pipelines/notes]
+    env: NOTES_JACCARD_THRESHOLD
+    status: assumed
+  - id: A3
+    name: second_annotator
+    value: null            # thesis names no person; a second annotator labels a random 20% of notes
+    thesis: "3.5.5"
+    used_in: [docs/tasks/E06-notes-dataset.md]
+    status: assumed
+  - id: A4
+    name: bcrypt_cost
+    value: 12
+    thesis: "3.4.11"
+    used_in: [services/api/internal/auth]
+    env: BCRYPT_COST
+    status: assumed
+  - id: A5
+    name: access_token_ttl_minutes
+    value: 15
+    thesis: "3.4.11"
+    used_in: [services/api/internal/auth]
+    env: ACCESS_TOKEN_TTL_MINUTES
+    status: assumed
+  - id: A6
+    name: refresh_token_ttl_days
+    value: 30
+    thesis: "3.4.11"
+    used_in: [services/api/internal/auth]
+    env: REFRESH_TOKEN_TTL_DAYS
+    status: assumed
+  - id: A7
+    name: login_lockout
+    value: {max_failures: 5, window_minutes: 15, block_minutes: 15}
+    thesis: "3.4.11"
+    used_in: [services/api/internal/auth]
+    env: [LOGIN_MAX_FAILURES, LOGIN_WINDOW_MINUTES, LOGIN_BLOCK_MINUTES]
+    status: assumed
+  - id: A8
+    name: extraction_seeds
+    value: [42, 43, 44]
+    thesis: "3.6.2"
+    used_in: [services/ml/pipelines/extraction]
+    status: assumed
+  - id: A9
+    name: forecasting_seed
+    value: 42
+    thesis: "3.6.1"
+    used_in: [services/ml/pipelines/forecasting]
+    env: GLOBAL_SEED
+    status: assumed
+  - id: A10
+    name: ml_timeouts_seconds
+    value: {extract: 5, forecast_batch: 120}
+    thesis: "3.4.10, 3.4.11"
+    used_in: [services/api/internal/platform/mlclient]
+    env: [ML_EXTRACT_TIMEOUT_SECONDS, ML_FORECAST_TIMEOUT_SECONDS]
+    status: assumed
+  - id: A11
+    name: peak_milk_worked_example
+    value: {L: 2, R: 7, z: 1.65, sigma_e: 2, units_per_carton: 12, cost_per_carton_ngn: 30000}
+    thesis: "3.6.3 (labelled illustrative)"
+    used_in: [contracts/restock_golden_cases.json, docs/RESTOCK_LOGIC.md]
+    status: assumed
+  - id: A12
+    name: likely_stockout_rule
+    value: {min_zero_run_days: 2, min_open_day_sales_share: 0.95, replacement: "mean of same weekday, previous 4 weeks"}
+    thesis: "3.7.3 (censored demand)"
+    used_in: [services/ml/pipelines/simulation]
+    status: assumed

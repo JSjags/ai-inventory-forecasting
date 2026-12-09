@@ -1,0 +1,163 @@
+{
+  "_comment": "Golden test vectors shared by the Go API (services/api) and the Python simulator (services/ml). Both must reproduce `expected` exactly. Cases 1-2 are quoted from the thesis; 3-4 are derived by changing only the stock inputs. Rounding: SS rounded UP to whole base units for the reorder point; the order-up-to buffer z*sigma_e*sqrt(L+R) is NOT rounded before the final round-UP to purchase units (thesis 3.6.3).",
+  "z_by_service_level": {
+    "0.900": 1.28,
+    "0.950": 1.65,
+    "0.975": 1.96,
+    "0.990": 2.33
+  },
+  "cases": [
+    {
+      "id": "peak-milk-thesis-3.6.3",
+      "source": "Thesis 3.6.3 worked example",
+      "note": "Packs sold singly, bought in cartons of 12 at an illustrative NGN 30,000 per carton.",
+      "input": {
+        "z": 1.65,
+        "sigma_e": 2,
+        "lead_time_days": 2,
+        "restock_interval_days": 7,
+        "daily_forecasts": [
+          5,
+          4,
+          4,
+          5,
+          6,
+          7,
+          5,
+          4,
+          4
+        ],
+        "stock_on_hand": 10,
+        "on_order": 0,
+        "units_per_purchase_unit": 12,
+        "cost_per_purchase_unit_ngn": 30000
+      },
+      "expected": {
+        "lead_time_demand": 9,
+        "safety_stock_raw": 4.6669,
+        "safety_stock": 5,
+        "reorder_point": 14,
+        "stock_position": 10,
+        "order_needed": true,
+        "order_up_to_raw": 43.9,
+        "purchase_units": 4,
+        "order_quantity_base": 48,
+        "estimated_cost_ngn": 120000
+      }
+    },
+    {
+      "id": "noodles-thesis-2.2.7",
+      "source": "Thesis 2.2.7 worked example",
+      "note": "Quantities are already in cartons (unit conversion 1).",
+      "input": {
+        "z": 1.65,
+        "sigma_e": 1,
+        "lead_time_days": 2,
+        "restock_interval_days": 7,
+        "daily_forecasts": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "stock_on_hand": 6,
+        "on_order": 0,
+        "units_per_purchase_unit": 1,
+        "cost_per_purchase_unit_ngn": 12000
+      },
+      "expected": {
+        "lead_time_demand": 4,
+        "safety_stock_raw": 2.3335,
+        "safety_stock": 3,
+        "reorder_point": 7,
+        "stock_position": 6,
+        "order_needed": true,
+        "order_up_to_raw": 16.95,
+        "purchase_units": 17,
+        "order_quantity_base": 17,
+        "estimated_cost_ngn": 204000
+      }
+    },
+    {
+      "id": "no-order-needed",
+      "source": "Derived from Peak milk case: stock above ROP",
+      "note": "I = 20 > ROP 14, so no order. Verifies the I <= ROP rule.",
+      "input": {
+        "z": 1.65,
+        "sigma_e": 2,
+        "lead_time_days": 2,
+        "restock_interval_days": 7,
+        "daily_forecasts": [
+          5,
+          4,
+          4,
+          5,
+          6,
+          7,
+          5,
+          4,
+          4
+        ],
+        "stock_on_hand": 20,
+        "on_order": 0,
+        "units_per_purchase_unit": 12,
+        "cost_per_purchase_unit_ngn": 30000
+      },
+      "expected": {
+        "lead_time_demand": 9,
+        "safety_stock_raw": 4.6669,
+        "safety_stock": 5,
+        "reorder_point": 14,
+        "stock_position": 20,
+        "order_needed": false,
+        "order_up_to_raw": 33.9,
+        "purchase_units": 0,
+        "order_quantity_base": 0,
+        "estimated_cost_ngn": 0
+      }
+    },
+    {
+      "id": "stock-on-order-counts",
+      "source": "Derived from Peak milk case: 48 packs already on order",
+      "note": "I = 10 + 48 = 58 > ROP 14, so no new order; on-order stock counts toward the stock position (3.6.3 Step 5).",
+      "input": {
+        "z": 1.65,
+        "sigma_e": 2,
+        "lead_time_days": 2,
+        "restock_interval_days": 7,
+        "daily_forecasts": [
+          5,
+          4,
+          4,
+          5,
+          6,
+          7,
+          5,
+          4,
+          4
+        ],
+        "stock_on_hand": 10,
+        "on_order": 48,
+        "units_per_purchase_unit": 12,
+        "cost_per_purchase_unit_ngn": 30000
+      },
+      "expected": {
+        "lead_time_demand": 9,
+        "safety_stock_raw": 4.6669,
+        "safety_stock": 5,
+        "reorder_point": 14,
+        "stock_position": 58,
+        "order_needed": false,
+        "order_up_to_raw": -4.1,
+        "purchase_units": 0,
+        "order_quantity_base": 0,
+        "estimated_cost_ngn": 0
+      }
+    }
+  ]
+}

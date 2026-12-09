@@ -1,0 +1,413 @@
+openapi: 3.0.3
+info:
+  title: AI Inventory Forecasting - Core API (Go / Chi)
+  version: 0.1.0-draft
+  description: |
+    Public REST API consumed by the Next.js PWA. Source of truth: thesis Table 3.8 and Sections 3.4.10-3.4.11.
+    Operations marked `x-derived: true` are NOT in Table 3.8; they are required by another part of Chapter 3
+    and are listed in docs/OPEN_QUESTIONS.md (section B) for confirmation.
+    This file is a STUB: schemas are the contract, handlers are implemented in epics E02-E10.
+servers:
+  - url: http://localhost:8080
+    description: docker compose (make up)
+tags:
+  - {name: auth, description: 'Register, login, refresh, logout'}
+  - {name: products, description: Product catalogue and units}
+  - {name: notes, description: Free-text notes and confirmation}
+  - {name: stock, description: Transactions and stock adjustments}
+  - {name: dashboard, description: Read model for the PWA dashboard}
+  - {name: recommendations, description: Restock recommendations}
+  - {name: shop, description: Shop settings}
+  - {name: ops, description: 'Health and operations'}
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      summary: Create a trader account and shop (password stored only as bcrypt hash)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/RegisterRequest'}
+      responses:
+        '201': {description: Account and shop created, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Check phone/email and password; return access token and set refresh cookie
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/LoginRequest'}
+      responses:
+        '200':
+          description: Access token in body, refresh token in HTTP-only cookie
+          headers:
+            Set-Cookie: {schema: {type: string}, description: 'refresh_token; HttpOnly; Secure; SameSite=Lax; Path=/api/v1/auth'}
+          content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/v1/auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refresh
+      summary: Issue a new access token from the refresh cookie
+      security: []
+      responses:
+        '200': {description: New access token, content: {application/json: {schema: {$ref: '#/components/schemas/AuthResponse'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/v1/auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      x-derived: true
+      summary: Revoke the refresh token and clear the cookie (thesis 3.4.11 says logging out clears it)
+      responses:
+        '204': {description: Logged out}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/v1/shop:
+    get:
+      tags: [shop]
+      operationId: getShop
+      x-derived: true
+      summary: The trader's shop with restock settings
+      responses:
+        '200': {description: Shop, content: {application/json: {schema: {$ref: '#/components/schemas/Shop'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    patch:
+      tags: [shop]
+      operationId: updateShop
+      x-derived: true
+      summary: Change service level or restock interval ("the trader will be able to change it", 3.6.3)
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ShopUpdate'}}}
+      responses:
+        '200': {description: Updated shop, content: {application/json: {schema: {$ref: '#/components/schemas/Shop'}}}}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /api/v1/products:
+    get:
+      tags: [products]
+      operationId: listProducts
+      summary: List the shop's products with stock on hand
+      responses:
+        '200': {description: Products, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Product'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [products]
+      operationId: createProduct
+      summary: Add a product with unit, conversions, prices, opening stock and lead time
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ProductCreate'}}}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Product'}}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /api/v1/products/{id}:
+    patch:
+      tags: [products]
+      operationId: updateProduct
+      summary: Edit a product's details
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/ProductUpdate'}}}
+      responses:
+        '200': {description: Updated, content: {application/json: {schema: {$ref: '#/components/schemas/Product'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/notes:
+    post:
+      tags: [notes]
+      operationId: submitNote
+      summary: Submit a note and receive draft entries for confirmation (idempotent on client_ref)
+      description: |
+        Saves the note as `pending`, calls the ML service `/extract` (5 s limit, one retry), converts spans to
+        numbers/units, fuzzy-matches the item to a product and returns a draft. A repeated `client_ref`
+        returns the ORIGINAL result (TC6). On ML failure after retry: 503 and the PWA opens the manual form (TC9).
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/NoteSubmit'}}}
+      responses:
+        '200': {description: Draft entries (also returned for a repeated client_ref), content: {application/json: {schema: {$ref: '#/components/schemas/NoteDraft'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+        '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /api/v1/notes/{id}/confirm:
+    post:
+      tags: [notes]
+      operationId: confirmNote
+      summary: Save confirmed entries as transactions and update stock in one DB transaction
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/NoteConfirm'}}}
+      responses:
+        '200': {description: New stock levels and any new restock recommendation, content: {application/json: {schema: {$ref: '#/components/schemas/ConfirmResult'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /api/v1/stock-adjustments:
+    post:
+      tags: [stock]
+      operationId: createStockAdjustment
+      summary: Record a correction after a physical stock count
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/StockAdjustmentCreate'}}}
+      responses:
+        '201': {description: Adjustment recorded, content: {application/json: {schema: {$ref: '#/components/schemas/Product'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /api/v1/transactions:
+    get:
+      tags: [stock]
+      operationId: listTransactions
+      summary: List recent transactions
+      parameters:
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 200, default: 50}}
+        - {name: before, in: query, schema: {type: string, format: date}}
+      responses:
+        '200': {description: Transactions, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Transaction'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/v1/dashboard:
+    get:
+      tags: [dashboard]
+      operationId: getDashboard
+      summary: Stock levels, recent sales, forecasts and the restock list
+      responses:
+        '200': {description: Dashboard, content: {application/json: {schema: {$ref: '#/components/schemas/Dashboard'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /api/v1/recommendations/{id}:
+    patch:
+      tags: [recommendations]
+      operationId: updateRecommendation
+      summary: Mark a recommendation as ordered, received or dismissed (FR10)
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      requestBody:
+        required: true
+        content: {application/json: {schema: {$ref: '#/components/schemas/RecommendationUpdate'}}}
+      responses:
+        '200': {description: Updated, content: {application/json: {schema: {$ref: '#/components/schemas/Recommendation'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '422': {$ref: '#/components/responses/Unprocessable'}
+  /healthz:
+    get:
+      tags: [ops]
+      operationId: healthz
+      summary: Liveness probe
+      security: []
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: object, properties: {status: {type: string, example: ok}}}}}}
+        '4XX': {description: Not applicable (liveness probe never rejects)}
+  /internal/jobs/nightly:
+    post:
+      tags: [ops]
+      operationId: triggerNightlyJob
+      x-derived: true
+      summary: Run the nightly forecast + restock job on demand (for hosts that sleep, e.g. a GitHub Actions cron)
+      security: [{internalKey: []}]
+      responses:
+        '202': {description: Job started}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT, description: 'Access token, 15 min (A5). Holds user_id and shop_id.'}
+    internalKey: {type: apiKey, in: header, name: X-Internal-Key}
+  parameters:
+    Id: {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+  responses:
+    BadRequest: {description: Malformed request, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Unauthorized: {description: Missing/expired/invalid token or credentials, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Forbidden: {description: Valid token without permission, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    NotFound: {description: Does not exist in the trader's shop, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Conflict: {description: Conflict e.g. duplicate product name, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    Unprocessable: {description: Well-formed but breaks a rule e.g. sale larger than stock, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+    ServiceUnavailable: {description: ML service unavailable, content: {application/json: {schema: {$ref: '#/components/schemas/Error'}}}}
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string, example: insufficient_stock}
+            message: {type: string, description: Plain words the PWA can show}
+            details: {type: object, nullable: true, description: Optional structured details}
+    RegisterRequest:
+      type: object
+      required: [name, password, shop_name]
+      properties:
+        name: {type: string}
+        phone: {type: string}
+        email: {type: string, format: email}
+        password: {type: string, minLength: 8}
+        shop_name: {type: string}
+        preferred_language: {type: string, enum: [en, pcm], default: en}
+      description: At least one of phone or email is required (FR1).
+    LoginRequest:
+      type: object
+      required: [identifier, password]
+      properties:
+        identifier: {type: string, description: Phone number or email}
+        password: {type: string}
+    AuthResponse:
+      type: object
+      required: [access_token, expires_in]
+      properties:
+        access_token: {type: string}
+        expires_in: {type: integer, example: 900}
+    Shop:
+      type: object
+      properties:
+        shop_id: {type: integer, format: int64}
+        name: {type: string}
+        location: {type: string, nullable: true}
+        restock_interval_days: {type: integer, minimum: 1}
+        service_level: {type: number, enum: [0.9, 0.95, 0.975, 0.99]}
+    ShopUpdate:
+      type: object
+      properties:
+        restock_interval_days: {type: integer, minimum: 1, maximum: 60}
+        service_level: {type: number, enum: [0.9, 0.95, 0.975, 0.99]}
+    Product:
+      type: object
+      properties:
+        product_id: {type: integer, format: int64}
+        name: {type: string}
+        aliases: {type: array, items: {type: string}}
+        unit: {type: string, example: pack, description: Base unit}
+        purchase_unit: {type: string, nullable: true, example: carton}
+        unit_conversions: {type: object, additionalProperties: {type: number}, example: {carton: 12}}
+        cost_price: {type: number, description: NGN per base unit}
+        selling_price: {type: number, description: NGN per base unit}
+        stock_on_hand: {type: number}
+        lead_time_days: {type: integer}
+        expected_weekly_sales: {type: number, nullable: true}
+    ProductCreate:
+      allOf:
+        - $ref: '#/components/schemas/ProductUpdate'
+        - type: object
+          required: [name, unit, cost_price, selling_price]
+          properties:
+            opening_stock: {type: number, minimum: 0, default: 0}
+    ProductUpdate:
+      type: object
+      properties:
+        name: {type: string}
+        aliases: {type: array, items: {type: string}}
+        unit: {type: string}
+        purchase_unit: {type: string, nullable: true}
+        unit_conversions: {type: object, additionalProperties: {type: number, exclusiveMinimum: true, minimum: 0}}
+        cost_price: {type: number, minimum: 0}
+        selling_price: {type: number, minimum: 0}
+        lead_time_days: {type: integer, minimum: 1}
+        expected_weekly_sales: {type: number, minimum: 0, nullable: true}
+    NoteSubmit:
+      type: object
+      required: [client_ref, note_type, text]
+      properties:
+        client_ref: {type: string, description: Unique code created on the phone for each submission}
+        note_type: {type: string, enum: [sale, purchase, expense]}
+        text: {type: string, minLength: 1, example: 'I don sell 4 pack Peak milk, 2,500 each'}
+    DraftEntry:
+      type: object
+      properties:
+        product_id: {type: integer, format: int64, nullable: true}
+        item_text: {type: string, description: 'Extracted ITEM span, shown when unmatched'}
+        quantity: {type: number}
+        unit: {type: string}
+        unit_price: {type: number, nullable: true}
+        amount: {type: number, nullable: true}
+        needs_check: {type: array, items: {type: string, enum: [product, quantity, unit, unit_price, amount, unit_conversion]}}
+    NoteDraft:
+      type: object
+      properties:
+        note_id: {type: integer, format: int64, example: 812}
+        status: {type: string, enum: [pending, drafted, confirmed]}
+        entries: {type: array, items: {$ref: '#/components/schemas/DraftEntry'}}
+    NoteConfirm:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          minItems: 1
+          items:
+            allOf:
+              - $ref: '#/components/schemas/DraftEntry'
+              - type: object
+                required: [quantity, unit]
+    ConfirmResult:
+      type: object
+      properties:
+        stock: {type: array, items: {type: object, properties: {product_id: {type: integer, format: int64}, stock_on_hand: {type: number}}}}
+        # `recommendation` is omitted when no new recommendation was created
+        recommendation: {$ref: '#/components/schemas/Recommendation'}
+    StockAdjustmentCreate:
+      type: object
+      required: [product_id, counted_quantity]
+      properties:
+        product_id: {type: integer, format: int64}
+        counted_quantity: {type: number, minimum: 0}
+        reason: {type: string}
+    Transaction:
+      type: object
+      properties:
+        transaction_id: {type: integer, format: int64}
+        product_id: {type: integer, format: int64, nullable: true}
+        type: {type: string, enum: [sale, purchase, expense]}
+        quantity: {type: number, nullable: true}
+        unit: {type: string, nullable: true}
+        unit_price: {type: number, nullable: true}
+        amount: {type: number}
+        transaction_date: {type: string, format: date}
+    Recommendation:
+      type: object
+      properties:
+        recommendation_id: {type: integer, format: int64}
+        product_id: {type: integer, format: int64}
+        lead_time_demand: {type: number}
+        safety_stock: {type: number}
+        reorder_point: {type: number}
+        stock_position: {type: number}
+        order_quantity: {type: number, description: Base units}
+        purchase_units: {type: integer, example: 4}
+        purchase_unit: {type: string, example: carton}
+        estimated_cost: {type: number, example: 120000}
+        status: {type: string, enum: [pending, ordered, received, dismissed]}
+        limited_history: {type: boolean}
+        message: {type: string, example: 'Buy 4 cartons of Peak milk (about NGN 120,000)'}
+    RecommendationUpdate:
+      type: object
+      required: [status]
+      properties:
+        status: {type: string, enum: [ordered, received, dismissed]}
+        date: {type: string, format: date, description: Defaults to today}
+    Dashboard:
+      type: object
+      properties:
+        products: {type: array, items: {$ref: '#/components/schemas/Product'}}
+        recent_transactions: {type: array, items: {$ref: '#/components/schemas/Transaction'}}
+        forecasts:
+          type: array
+          items:
+            type: object
+            properties:
+              product_id: {type: integer, format: int64}
+              model_name: {type: string}
+              values: {type: array, items: {type: number}}
+        restock_list: {type: array, items: {$ref: '#/components/schemas/Recommendation'}}
+        slow_moving_product_ids: {type: array, items: {type: integer, format: int64}, description: No sales for 28 days}
+        needs_more_sales_product_ids: {type: array, items: {type: integer, format: int64}, description: No expected_weekly_sales and no sales yet}

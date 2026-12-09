@@ -1,0 +1,57 @@
+# secrets and env
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# node
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+apps/web/test-results/
+apps/web/playwright-report/
+
+# go
+services/api/bin/
+*.test
+*.out
+
+# python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# data and models (ADR-014)
+services/ml/data/raw/*
+services/ml/data/processed/*
+services/ml/data/notes/*
+!services/ml/data/notes/ANNOTATION_GUIDELINES.md
+!services/ml/data/notes/INFORMATION_SHEET.md
+!services/ml/data/notes/CONSENT_FORM.md
+!services/ml/data/notes/label_studio_config.xml
+!services/ml/data/**/.gitkeep
+services/ml/models/*
+!services/ml/models/**/manifest.json
+!services/ml/models/.gitkeep
+*.parquet
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+
+# generated reports that are rebuilt by `make report` (run records and CSVs under reports/runs and reports/*/ are committed)
+reports/out/
+
+# tools
+.agents/rules.json.bak

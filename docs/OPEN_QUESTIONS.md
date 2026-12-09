@@ -1,0 +1,69 @@
+# OPEN_QUESTIONS
+
+Nothing here changes the thesis. Section A lists values Chapter 3 states but Jesse has not yet confirmed; they are used **exactly as written** and live in [`contracts/assumptions.yaml`](../contracts/assumptions.yaml). Sections B-E are gaps or inconsistencies found while planning. Tick the box and fill "Decision" when resolved; if an answer changes the thesis text, update the thesis first, then this repo.
+
+Legend: **Default** = what the repo does until you decide. **Blocks** = first epic that needs the answer.
+
+## A. Assumed values from Chapter 3 to confirm
+
+| ID | Question | Thesis | Default used (as written) | Blocks | Decision |
+|---|---|---|---|---|---|
+| A1 | Notes split: ~200 English, ~200 Pidgin, ~100 mixed (total ~500; at least a third, ~170, collected)? | 3.5.5 | 200/200/100 | E06 | [ ] |
+| A2 | Near-duplicate threshold Jaccard 0.8 on word sets? | 3.5.5 | 0.8 | E06 | [ ] |
+| A3 | Who is the second annotator (labels a random 20% blind; pilot of 30)? | 3.5.5 | not named | E06 (needed by 13 Dec) | [ ] |
+| A4 | bcrypt cost 12? | 3.4.11 | 12 | E02 | [ ] |
+| A5 | Access token 15 minutes? | 3.4.11 | 15 | E02 | [ ] |
+| A6 | Refresh token 30 days? | 3.4.11 | 30 | E02 | [ ] |
+| A7 | Lockout: 5 failed logins within 15 minutes block 15 minutes? | 3.4.11 | 5 / 15 / 15 | E02 | [ ] |
+| A8 | Extraction seeds 42, 43, 44? | 3.6.2 | 42, 43, 44 | E07 | [ ] |
+| A9 | Forecasting seed 42? | 3.6.1 | 42 | E05 | [ ] |
+| A10 | Timeouts 5 s for `/extract`, 2 min for `/forecast` batch? Note NFR2 asks extraction under 2 s on the project server, so 5 s is the client limit, not the target. | 3.4.10, 3.4.11 | 5 s / 120 s | E08, E09 | [ ] |
+| A11 | Peak milk example figures (₦30,000 per carton, σe 2, forecasts 5,4,4,5,6,7,5,4,4) are "illustrative"; keep them as the unit-test vector? | 3.6.3 | yes | E10 | [ ] |
+| A12 | Likely-stockout rule for the sensitivity run: 2+ zero-sales open days, item sold on at least 95% of open days in training, replace by the mean of the same weekday over the previous 4 weeks? | 3.7.3 | as stated | E10 (first to be dropped) | [ ] |
+
+## B. Gaps and inconsistencies in the document (design additions are marked DERIVED)
+
+| ID | Finding | Where | What the repo does meanwhile | Decision |
+|---|---|---|---|---|
+| B1 | **Timeline slip.** Table 3.1/3.2 start Sprint 1 on 23 Nov 2026 and end Sprint 4 on 20 Dec, but nothing is built as of 9 Dec. | 3.2.3, 3.2.4 | ROADMAP.md compresses five sprints into 9 Dec - 10 Jan with gates. Consider updating Table 3.1/3.2 in the thesis so the panel and Chapter 4 describe the real schedule. | [ ] |
+| B2 | **Deadline wording.** Objectives and Limitations say "project deadline in February 2027"; the Miva cycle ends 26 Mar 2027 and Chapter 4 is due 11 Jan 2027. | 1.3, 1.6 vs brief | Plan uses 11 Jan and 26 Mar as the hard dates; "final submission in February" kept as stated and flagged. | [ ] |
+| B3 | **Cold-start cannot be driven by the documented `/forecast` body.** Rule 1 (forecast = expected weekly sales ÷ 7 before the first sale) needs `expected_weekly_sales`, which the example request does not carry; and weekly retraining on a shop's data (3.6.1) has no endpoint in Table 3.8. | 3.4.10 vs 3.6.1 | OpenAPI adds an optional `expected_weekly_sales` per series and `method`/`limited_history` per result; retraining is an internal job in E09, endpoint left out until needed. | [ ] |
+| B4 | **Internal endpoint count.** 3.4.5 says the ML service exposes "two internal endpoints"; 3.8 says "three internal endpoints in Table 3.8" (`/extract`, `/forecast`, `/health`). | 3.4.5 vs 3.8 | Three, as Table 3.8 lists. | [ ] |
+| B5 | **Table 3.8 omits** logout (3.4.11: "logging out clears it"), shop settings (service level and restock interval are changeable, 3.6.3 and 3.7.3), and a way to trigger the nightly job on hosts that sleep. | 3.4.10 | Added as `x-derived` operations: `POST /auth/logout`, `GET/PATCH /shop`, `POST /internal/jobs/nightly`. | [ ] |
+| B6 | **Which unit is `cost_price` in?** Table 3.7 has `unit`, `cost_price`, `unit_conversions`, but the example prices a **carton** (₦30,000) while selling by the **pack** (₦2,500). Also the example's per-pack cost (₦30,000 ÷ 12 = ₦2,500) equals the TC1 selling price (₦2,500), i.e. zero margin; fine for an illustration but odd on screen. | 3.6.3, 3.4.6 | `cost_price` and `selling_price` per **base unit**; `purchase_unit` column added (DERIVED); the UI lets a trader type a cost per carton and converts. Demo data uses a margin. | [ ] |
+| B7 | **Table 3.7 omits** attributes required elsewhere: `forecasts.model_version` (3.6.1), `products.opening_stock` (FR2), `restock_recommendations.limited_history` flag (3.6.3), `received_on`, a stock-adjustments entity (3.4.10), refresh-token storage and login-attempt tracking (3.4.11), note statuses beyond pending/confirmed. | 3.4.8 | All added in `docs/schema/schema.draft.sql`, tagged DERIVED. Consider adding them to Table 3.7. | [ ] |
+| B8 | **Nightly run time** is not stated. | 3.4.7 | 02:00 Africa/Lagos, configurable. | [ ] |
+| B9 | **Offline confirmation.** NFR3 says notes are queued offline, but extraction needs the server, so the draft can only be confirmed after sync. The thesis does not say whether confirming and manual entries also work offline. | 3.4.5, TC8 | Raw notes queue offline; drafts are confirmed online; manual entries are also queued with an idempotency key (DERIVED). | [ ] |
+| B10 | **ROP trigger wording.** 2.2.7 says an order is recommended "when the stock on hand falls to or below the ROP"; 3.6.3 (the build spec) uses stock **position** (on hand + on order). | 2.2.7 vs 3.6.3 | Uses 3.6.3. | [ ] |
+| B11 | **SS rounding is asymmetric** in the worked example: SS is rounded up (4.67 → 5) for the ROP, but the 9.9 buffer inside Q is not rounded. | 3.6.3 | Implemented exactly so and tested (RESTOCK_LOGIC.md section 2). | [ ] |
+| B12 | **Data series after 8 weeks cannot occur in the evaluation.** The deployed model path starts only after 8 weeks of a shop's sales, but the prototype is not deployed to traders and sessions last days. The SUS task "find out what the app recommends restocking" needs a recommendation to exist. | 3.6.1, 3.7.4, 1.6 | Usability sessions use a **seeded demo shop** (history generated from Favorita-style series) plus the cold-start path via `expected_weekly_sales` for new products. The thesis should say so in Chapter 4. | [ ] |
+| B13 | **"Multilingual" is English + Nigerian Pidgin only**; Yoruba, Hausa, Igbo are future work. Title and `preferred_language` suggest more. | 1.5 | Scope held to English, Pidgin and mixed; UI text in English. | [ ] |
+| B14 | **Pidgin spelling of the example question** ("Wetin I go buy this week?") is optional-feature text only; no UI strings in Pidgin are specified. | 3.4.1 | English UI. A Pidgin UI is a stretch, not planned. | [ ] |
+| B15 | **Two LLM roles in the doc**: Gemini for the extraction experiment only, an "external LLM API" also for the optional Q&A (1.5). NFR5 forbids traders' real notes going to any external LLM in the deployed prototype. | 1.5, NFR5 | LLM client is **disabled by default and in deployment**; only the experiment runner enables it. The optional Q&A (E15) would send forecast/stock context, not raw notes, and needs your explicit approval. | [ ] |
+
+## C. Environment and hosting
+
+| ID | Question | Why it matters | Default |
+|---|---|---|---|
+| C1 | Which host runs the **ML service**? AfroXLMR plus PyTorch will not fit Render's free 512 MB web service. | NFR2, NFR6, 3.4.5 ("not reachable from the internet") | Laptop via Docker Compose for trader sessions, optionally with a free tunnel; see DEPLOYMENT.md. |
+| C2 | Render's free web services spin down after 15 minutes and cost about one minute to wake; free Render Postgres expires after 30 days; Neon free Postgres scales to zero after 5 minutes. Acceptable for sessions? | scheduled job reliability, session flow | Neon for the database; keep-warm only during sessions; external cron for the nightly job. |
+| C3 | Free-tier terms change; the thesis says the final host is "confirmed when the system is deployed". Confirm the host by 28 Dec. | 3.8 | Compose fallback. |
+| C4 | Is a public domain/HTTPS required for the trader sessions (NFR4 says all traffic uses HTTPS)? | Service worker requires HTTPS except on localhost | Use host-provided HTTPS (Vercel/Render/tunnel). |
+
+## D. Process and people
+
+| ID | Question | By |
+|---|---|---|
+| D1 | Supervisor approval of study design and consent form **before any participant is contacted** (3.9). Send on 9-13 Dec. | 13 Dec |
+| D2 | Kaggle account, token and acceptance of Favorita competition rules; Gemini API key (free tier); Colab/Kaggle GPU quota. | 11 Dec |
+| D3 | How many traders (5-10), who, where, and which phones? Pidgin explanation of the information sheet. | 20 Dec |
+| D4 | Will Miva accept SUS sessions finishing after 11 Jan if recruiting slips (G5)? Ask the supervisor early. | 20 Dec |
+| D5 | Data retention: delete data after assessment, keep anonymised notes only for consenting participants (3.9). Who holds the password-protected store? | 20 Dec |
+
+## E. Capacity and scope
+
+| ID | Question | Default |
+|---|---|---|
+| E1 | Real weekly capacity for 9 Dec - 10 Jan (the plan assumes about 5-6 h on weekdays, 3-4 on weekends, with agents drafting). | as stated |
+| E2 | Real-time features (live dashboard push) and the optional RAG Q&A are **not in the evaluated scope**. Do you want them as stretch after 11 Jan? | stretch epic E15, off by default |
+| E3 | Git remote and CI: create `JSjags/ai-inventory-forecasting` on GitHub (private) and enable Actions? Not done by this scaffold. | local git only |
