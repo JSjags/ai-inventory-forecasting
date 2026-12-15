@@ -26,20 +26,25 @@ ps: ## container status
 	$(COMPOSE) ps
 
 # ---------- database (epic E01) ----------
-db-migrate: ## apply goose migrations
-	@echo "Not implemented yet: epic E01 (docs/tasks/E01-database.md)"; exit 1
-db-reset: ## drop and re-apply migrations
-	@echo "Not implemented yet: epic E01"; exit 1
+db-migrate: ## apply goose migrations (idempotent)
+	@DB_URL="$$(bash scripts/db_url.sh)"; goose -dir db/migrations postgres "$$DB_URL" up
+db-reset: ## drop and re-apply all goose migrations (idempotent)
+	@DB_URL="$$(bash scripts/db_url.sh)"; goose -dir db/migrations postgres "$$DB_URL" reset && goose -dir db/migrations postgres "$$DB_URL" up
 db-check: ## stock-consistency invariant query must return zero rows
-	@echo "Not implemented yet: epic E01"; exit 1
+	@echo "Not implemented yet: epic E01-S2"; exit 1
 gen-sql: ## regenerate sqlc code
-	@echo "Not implemented yet: epic E01"; exit 1
+	@echo "Not implemented yet: epic E01-S3"; exit 1
 
 # ---------- go api ----------
 api-run: ## run the Go API locally
 	cd services/api && go run ./cmd/api
-api-test: ## go vet + go test
-	cd services/api && go vet ./... && go test ./...
+api-test: ## go vet + go test (auto-detects Colima socket for testcontainers)
+	@DOCKER_HOST_VAL="$${DOCKER_HOST:-}"; \
+	if [ -z "$$DOCKER_HOST_VAL" ] && [ -S "$$HOME/.colima/default/docker.sock" ]; then \
+		DOCKER_HOST_VAL="unix://$$HOME/.colima/default/docker.sock"; \
+	fi; \
+	RYUK_OFF="$${TESTCONTAINERS_RYUK_DISABLED:-true}"; \
+	cd services/api && DOCKER_HOST="$$DOCKER_HOST_VAL" TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock TESTCONTAINERS_RYUK_DISABLED="$$RYUK_OFF" go vet ./... && DOCKER_HOST="$$DOCKER_HOST_VAL" TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock TESTCONTAINERS_RYUK_DISABLED="$$RYUK_OFF" go test -v ./...
 api-lint: ## golangci-lint (install separately)
 	cd services/api && golangci-lint run
 

@@ -1,6 +1,6 @@
 # DATA_MODEL
 
-Source: thesis Section 3.4.8, Table 3.7, Figure 3.5. Reference DDL: [`schema/schema.draft.sql`](schema/schema.draft.sql). **Validated:** the DDL loads on an embedded PostgreSQL 19.0 binary and the key constraints were exercised (negative stock rejected, duplicate product name rejected, duplicate `client_ref` rejected, generated `actual_lead_days` works). It uses only features available since PostgreSQL 12, so it also runs on the PostgreSQL 17 image in `infra/docker-compose.yml` and on Neon.
+Source: thesis Section 3.4.8, Table 3.7, Figure 3.5. Production migrations live in [`db/migrations/00001_initial_schema.sql`](../db/migrations/00001_initial_schema.sql) (matching reference DDL [`schema/schema.draft.sql`](schema/schema.draft.sql) with zero unapproved Table 3.7 changes). **Validated:** applied and rolled back cleanly on PostgreSQL 17 via `make db-reset`, `make db-migrate`, and the Go `testcontainers-go` Up → Down → Up test (`TestO1_MigrationsUpDownUp`). Uses only features available since PostgreSQL 12, so it runs on both `postgres:17` and Neon.
 
 Items tagged **[DERIVED]** are not in Table 3.7 but are needed by another part of Chapter 3. Each is listed in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md) section B for Jesse to confirm.
 

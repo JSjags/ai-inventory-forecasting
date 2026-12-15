@@ -13,10 +13,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the developer, I want the schema applied by migrations, so that every environment has the same tables.*
 
-- [ ] Turn `docs/schema/schema.draft.sql` into `db/migrations/00001_*.sql` (split into logical files if clearer), each with `-- +goose Up/Down`
-- [ ] `make db-migrate` applies; `make db-reset` drops and re-applies; both idempotent
-- [ ] Migration test in Go (testcontainers) applies Up then Down then Up
-- [ ] Any change to the draft is recorded in DATA_MODEL.md and, if it alters Table 3.7, in OPEN_QUESTIONS B7
+- [x] Turn `docs/schema/schema.draft.sql` into `db/migrations/00001_*.sql` (split into logical files if clearer), each with `-- +goose Up/Down`
+- [x] `make db-migrate` applies; `make db-reset` drops and re-applies; both idempotent
+- [x] Migration test in Go (testcontainers) applies Up then Down then Up
+- [x] Any change to the draft is recorded in DATA_MODEL.md and, if it alters Table 3.7, in OPEN_QUESTIONS B7
 
 ## E01-S2 Invariant checks
 
