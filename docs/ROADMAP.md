@@ -1,44 +1,44 @@
 # ROADMAP
 
-Written **Wednesday 9 December 2026**. Source plan: thesis 3.2.3 (Table 3.1) and 3.2.4 (Table 3.2). Hard dates: **Chapter Four due Monday 11 January 2027**; project cycle ends **Friday 26 March 2027** (Miva cycle, given by Jesse; not in the thesis, which says only "February 2027" for the project deadline).
+Written **Wednesday 9 December 2026**; **re-baselined Tuesday 15 December 2026** (see `docs/sprints/2026-12-15-kickoff.md`). Source plan: thesis 3.2.3 (Table 3.1) and 3.2.4 (Table 3.2). Hard dates: **Chapter Four due Monday 11 January 2027**; project cycle ends **Friday 26 March 2027** (Miva cycle, given by Jesse; not in the thesis, which says only "February 2027" for the project deadline).
 
 ## 1. Reality check (read first)
 
-The thesis planned five one-week sprints from 23 November plus a buffer week (21-27 Dec) and a final week (4-10 Jan). Nothing has been built yet, so Sprints 1 and 2 (23 Nov-6 Dec) are unspent and Sprint 3 (7-13 Dec) is half over. **That is roughly five sprints of work to fit into the 33 days between today and 10 January**, and the Christmas buffer is mostly gone.
+The thesis planned five one-week sprints from 23 November plus a buffer week (21-27 Dec) and a final week (4-10 Jan). Nothing was built by Sprint 0's original close (13 Dec), so as of **15 December 2026** we are starting 2-3 days behind the 9 Dec plan. **Roughly five sprints of work must fit into the 26 days between 15 December and 10 January** (19 days to the 3 Jan prototype freeze).
 
-This plan therefore:
+This re-baselined plan therefore:
 
-1. Runs **three parallel tracks** (platform, ML, data/people) so Antigravity agents can work on independent epics at once.
-2. Keeps the thesis's own **scope-control order**: MVP first; drop extra simulation scenarios, the censored-demand sensitivity run, and PWA polish, in that order, if time runs short.
-3. Starts the **long-lead human items today** (supervisor approval of study design and consent form; second annotator; trader recruitment), because they cannot be sped up by agents.
-4. Protects only **25-27 December** (Fri-Sun) as buffer, for carried-over work only.
+1. Runs **four parallel lanes** (Platform, Web, ML, Data/people — strictly one agent per directory) so Antigravity agents work on independent epics at once.
+2. Keeps the thesis's own **scope-control order**: MVP first; drop censored-demand sensitivity run, extra simulation scenarios, full E05 tuning grids, cloud hosting polish (Tier-0 laptop Compose fallback), and PWA visual polish, in that order, if time runs short.
+3. Starts the **long-lead human items today (15 Dec)** (supervisor approval of study design and consent form; second annotator; Kaggle Favorita download; trader recruitment), because they cannot be sped up by agents.
+4. Keeps **Fri 25 December** off, and opens **Sat 26-Sun 27 December** as an active catch-up and GPU-training buffer for carried-over work.
 5. Defines **go/no-go gates** with pre-agreed fallbacks, all taken from thesis 3.2.4.
 
 Capacity assumption (confirm in OPEN_QUESTIONS E1): about 5-6 productive hours per weekday and 3-4 on weekends, with agents doing most first drafts and Jesse reviewing, running training notebooks, and doing the human work.
 
 ```mermaid
 gantt
-    title Build plan, 9 Dec 2026 to 26 Mar 2027
+    title Build plan (re-baselined 15 Dec 2026 to 26 Mar 2027)
     dateFormat YYYY-MM-DD
     axisFormat %d %b
     section Platform
-    E00 E01 repo, compose, schema          :p1, 2026-12-09, 4d
-    E02 E03 auth, products, stock ledger   :p2, 2026-12-11, 8d
-    E08 notes API and confirm              :p3, 2026-12-17, 9d
-    E09 forecast service and scheduler     :p4, 2026-12-21, 9d
-    E10 restock module                     :p5, 2026-12-21, 6d
-    E11 PWA screens and offline outbox     :p6, 2026-12-14, 20d
+    E00 E01 repo, compose, schema          :p1, 2026-12-15, 2d
+    E02 E03 auth, products, stock ledger   :p2, 2026-12-17, 4d
+    E08 notes API and confirm              :p3, 2026-12-19, 7d
+    E09 forecast service and scheduler     :p4, 2026-12-23, 8d
+    E10 restock module                     :p5, 2026-12-21, 5d
+    E11 PWA screens and offline outbox     :p6, 2026-12-17, 17d
     E12 integration, tests, deploy         :p7, 2026-12-28, 7d
     section ML
-    E04 Favorita subset and baseline       :m1, 2026-12-09, 5d
-    E05 Prophet and LightGBM               :m2, 2026-12-14, 8d
-    E07 AfroXLMR and LLM comparison        :m3, 2026-12-20, 14d
+    E04 Favorita subset and baseline       :m1, 2026-12-15, 2d
+    E05 Prophet and LightGBM               :m2, 2026-12-17, 6d
+    E07 AfroXLMR and LLM comparison        :m3, 2026-12-21, 13d
     E10 simulation                         :m4, 2026-12-28, 6d
-    Final experiment runs                  :m5, 2027-01-04, 5d
+    Final experiment runs                  :m5, 2026-12-30, 4d
     section Data and people
-    Supervisor approval and consent form   :h1, 2026-12-09, 7d
-    E06 notes dataset and labelling        :h2, 2026-12-09, 14d
-    Recruit traders                        :h3, 2026-12-14, 20d
+    Supervisor approval and consent form   :h1, 2026-12-15, 5d
+    E06 notes dataset and labelling        :h2, 2026-12-15, 12d
+    Recruit traders                        :h3, 2026-12-18, 16d
     E13 SUS sessions                       :h4, 2027-01-04, 5d
     section Write-up
     E14 Chapter 4 draft                    :w1, 2027-01-04, 7d
@@ -50,30 +50,23 @@ gantt
 
 ## 2. Week-by-week sprints to the build deadline
 
-Weeks run Monday to Sunday, except Sprint 0 which starts today.
+Weeks run Monday to Sunday, except the compressed Sprint 0+1 which starts Tuesday 15 Dec.
 
-### Sprint 0: Wed 9 - Sun 13 Dec, "Walking skeleton"
+### Sprint 0+1 (Compressed): Tue 15 - Sun 20 Dec, "Foundation, auth/stock and first models"
 
 | Track | Work (epics) |
 |---|---|
-| Platform | **E00** repo, Compose, Makefile, CI. **E01** schema and migrations. Start **E02** auth. |
-| ML | **E04** Favorita subset, cleaning, split, seasonal naive baseline scores on validation. |
-| Data/people | **E06** annotation guidelines and collection form; synthetic note generator started. **Send supervisor the study design and consent form for approval** (thesis 3.9: approval before any participant is contacted). Ask who the second annotator is. |
-| Thesis | Confirm the open assumptions (OPEN_QUESTIONS section A) in a 30-minute pass. |
+| Platform | **Days 1-2 (15-16 Dec, Mini-Gate M1):** **E00** repo, Compose (Colima on external volume), Makefile, CI, contract tooling. **E01** schema, goose migrations, `db-check`, `sqlc`. **Days 3-6 (17-20 Dec):** **E02** auth + shop settings, **E03** products, stock ledger, adjustments; start **E08** notes API against mock `/extract`. |
+| Web | Start **E11** right after `E00-S4` (`make gen-api-types`): app shell, Serwist Turbopack setup, login/register, product screens, IndexedDB outbox skeleton. |
+| ML | **Days 1-2:** **E04** Favorita download (`fetch-data`), subset, cleaning, split, seasonal naive baseline on validation. **Days 3-6:** **E05** Prophet and LightGBM tuning on validation; comparison table; Wilcoxon script. |
+| Data/people | **Day 1 (15 Dec):** **E06-S1** information sheet (with Pidgin script), consent form, anonymisation SOP drafted and **sent to Dr. Atanda today** (thesis 3.9: approval before any participant is contacted). **Days 2-6:** **E06-S2/S3** guidelines, Label Studio XML, synthetic generator, collection form, pilot 30 notes double-labelled once second annotator (`A3`) is confirmed. |
+| Thesis | Confirm open assumptions (`OPEN_QUESTIONS` section A) in a 30-minute pass. |
 
-**Milestone M1 (Sun 13 Dec) acceptance:** `make up` starts db, api, ml, web; migrations apply; `GET /healthz` and `GET /health` return 200; web shell loads and is installable. Baseline MAE and RMSE on the validation period saved as a run record. Guidelines draft and consent form sent to supervisor. CI green.
+**Mini-Gate M1 (Wed 16 Dec) acceptance:** `make up` starts db, api, ml, web healthy; `ml` unreachable from host; migrations apply and `make db-check` passes; `make check` green; `make gen-api-types` and `make spec-diff` pass; E04 baseline run record saved (once Favorita downloaded); ethics pack sent to supervisor.
 
-### Sprint 1: Mon 14 - Sun 20 Dec, "Auth, data, first models"
+**Milestone M2 (Sun 20 Dec) acceptance:** model comparison on validation reproducible from `E05`; Go unit/integration tests for auth and products pass (TC11, TC12); login and product screens work against the API; pilot kappa computed; supervisor approval received or chased.
 
-| Track | Work |
-|---|---|
-| Platform | Finish **E02**, **E03** (products, stock ledger, adjustments). Start **E08** notes API against a **mock `/extract`** so it never blocks on the model. Start **E11**: login, product screens, app shell, IndexedDB outbox skeleton. |
-| ML | **E05** Prophet and LightGBM tuning on validation; comparison table; Wilcoxon script. |
-| Data/people | **E06** pilot 30 notes double-labelled, guidelines updated, main labelling begins. Start recruiting traders (after approval). |
-
-**Milestone M2 (Sun 20 Dec) acceptance:** model comparison on validation reproducible from `make exp-forecast`; Go unit tests for auth and products pass (TC11, TC12 partial); login and product screens work against the API; pilot kappa computed; supervisor approval received or chased.
-
-### Sprint 2: Mon 21 - Sun 27 Dec, "Notes end to end, restock logic" (25-27 Dec protected buffer)
+### Sprint 2: Mon 21 - Sun 27 Dec, "Notes end to end, restock logic" (Fri 25 Dec off; Sat 26-Sun 27 Dec active carry-over / GPU buffer)
 
 | Track | Work |
 |---|---|
@@ -118,7 +111,7 @@ Weeks run Monday to Sunday, except Sprint 0 which starts today.
 
 | Gate | Check | If it fails |
 |---|---|---|
-| **G1, Sun 13 Dec** | M1 met | Cut CI polish; carry the web shell to Sprint 1; do not start new epics. |
+| **G1, Wed 16 Dec (re-baselined from 13 Dec)** | M1 met | Cut CI polish; carry the web shell to Thu 17 Dec; do not start new epics. |
 | **G2, Sun 20 Dec** | M2 met, supervisor approval received | If approval is late, collect **only synthetic** notes for now and keep recruiting for after approval; increase synthetic share and report it. |
 | **G3, Sun 27 Dec** | M3 met, AfroXLMR trained | PWA and API stay on the `/extract` contract; manual entry form used in demos; report best model reached. Drop the sensitivity run and extra simulation scenarios. |
 | **G4, Sun 3 Jan** | M4 met | Run SUS sessions from Docker Compose on a laptop (thesis fallback); drop PWA polish; scenario runs L = 1/5 and random lead time are cancelled. |
