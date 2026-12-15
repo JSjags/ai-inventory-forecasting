@@ -163,7 +163,8 @@ func (s *Service) Register(ctx context.Context, in RegisterInput) (AuthResult, e
 	}, nil
 }
 
-// Login verifies credentials and issues a 15-min JWT + 30-day opaque refresh token (E02-S1).
+// Login verifies credentials, enforces account lockout (E02-S2, TC11, A7), and issues
+// a 15-min JWT + 30-day opaque refresh token.
 func (s *Service) Login(ctx context.Context, in LoginInput) (AuthResult, error) {
 	identifier := strings.ToLower(strings.TrimSpace(in.Identifier))
 	if identifier == "" || in.Password == "" {
@@ -171,16 +172,36 @@ func (s *Service) Login(ctx context.Context, in LoginInput) (AuthResult, error) 
 	}
 
 	now := s.now()
+	blocked, err := s.isLockedOut(ctx, identifier, now)
+	if err != nil {
+		return AuthResult{}, err
+	}
+	if blocked {
+		// Record the blocked attempt without revealing lockout vs bad credentials (TC11, S4).
+		return AuthResult{}, httpx.Unauthorized("invalid_credentials", genericAuthFailureMsg)
+	}
+
 	row, err := s.store.Queries().FindUserAndShopByIdentifier(ctx, identifier)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
+			if recErr := s.recordAttempt(ctx, identifier, false, now); recErr != nil {
+				return AuthResult{}, recErr
+			}
 			return AuthResult{}, httpx.Unauthorized("invalid_credentials", genericAuthFailureMsg)
 		}
 		return AuthResult{}, fmt.Errorf("lookup user: %w", err)
 	}
 
 	if err := bcrypt.CompareHashAndPassword([]byte(row.PasswordHash), []byte(in.Password)); err != nil {
+		if recErr := s.recordAttempt(ctx, identifier, false, now); recErr != nil {
+			return AuthResult{}, recErr
+		}
 		return AuthResult{}, httpx.Unauthorized("invalid_credentials", genericAuthFailureMsg)
+	}
+
+	// Successful login is recorded for audit but never resets prior failures in the window (E02-S2).
+	if err := s.recordAttempt(ctx, identifier, true, now); err != nil {
+		return AuthResult{}, err
 	}
 
 	rawRefresh, refreshHash, err := GenerateOpaqueRefreshToken()
@@ -209,6 +230,48 @@ func (s *Service) Login(ctx context.Context, in LoginInput) (AuthResult, error) 
 		RefreshToken: rawRefresh,
 		RefreshTTL:   s.cfg.RefreshTokenTTL,
 	}, nil
+}
+
+func (s *Service) isLockedOut(ctx context.Context, identifier string, now time.Time) (bool, error) {
+	maxFailures := s.cfg.LoginMaxFailures
+	if maxFailures <= 0 {
+		return false, nil
+	}
+	lookback := s.cfg.LoginWindow + s.cfg.LoginBlockDuration
+	attempts, err := s.store.Queries().ListRecentFailedLoginAttempts(ctx, sqlc.ListRecentFailedLoginAttemptsParams{
+		Identifier:  identifier,
+		AttemptedAt: pgtype.Timestamptz{Time: now.Add(-lookback), Valid: true},
+	})
+	if err != nil {
+		return false, fmt.Errorf("list login attempts: %w", err)
+	}
+	if len(attempts) < maxFailures {
+		return false, nil
+	}
+	// Attempts are sorted newest first. Find any burst of maxFailures within LoginWindow
+	// whose triggering (newest) attempt is still within LoginBlockDuration of now.
+	for i := 0; i <= len(attempts)-maxFailures; i++ {
+		newest := attempts[i].AttemptedAt.Time
+		if !now.Before(newest.Add(s.cfg.LoginBlockDuration)) {
+			break
+		}
+		oldest := attempts[i+maxFailures-1].AttemptedAt.Time
+		if newest.Sub(oldest) <= s.cfg.LoginWindow {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (s *Service) recordAttempt(ctx context.Context, identifier string, succeeded bool, now time.Time) error {
+	if err := s.store.Queries().InsertLoginAttempt(ctx, sqlc.InsertLoginAttemptParams{
+		Identifier:  identifier,
+		Succeeded:   succeeded,
+		AttemptedAt: pgtype.Timestamptz{Time: now, Valid: true},
+	}); err != nil {
+		return fmt.Errorf("record login attempt: %w", err)
+	}
+	return nil
 }
 
 // Refresh rotates an active refresh token. Reusing a previously revoked token revokes the entire

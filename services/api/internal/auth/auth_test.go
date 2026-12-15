@@ -215,3 +215,82 @@ func TestFR1_RegisterLoginRefreshAndLogout(t *testing.T) {
 	postLogoutRefresh := doJSON(t, r, http.MethodPost, "/api/v1/auth/refresh", nil, cookie3)
 	require.Equal(t, http.StatusUnauthorized, postLogoutRefresh.Code)
 }
+
+func TestTC11_LoginLockout(t *testing.T) {
+	r, _, store, clk, _, cleanup := newTestAuthEnv(t)
+	defer cleanup()
+
+	// Register a trader account.
+	reg := doJSON(t, r, http.MethodPost, "/api/v1/auth/register", map[string]any{
+		"name":      "Chidi",
+		"phone":     "08031234567",
+		"password":  "correctpass99",
+		"shop_name": "Chidi Mart",
+	})
+	require.Equal(t, http.StatusCreated, reg.Code)
+
+	// 4 wrong passwords + 1 successful login must NOT reset the 15-minute failure window (E02-S2).
+	for range 4 {
+		rec := doJSON(t, r, http.MethodPost, "/api/v1/auth/login", map[string]any{
+			"identifier": "08031234567",
+			"password":   "wrongpass",
+		})
+		require.Equal(t, http.StatusUnauthorized, rec.Code)
+		clk.Advance(time.Minute)
+	}
+
+	// Successful login at minute 4 still succeeds.
+	okRec := doJSON(t, r, http.MethodPost, "/api/v1/auth/login", map[string]any{
+		"identifier": "08031234567",
+		"password":   "correctpass99",
+	})
+	require.Equal(t, http.StatusOK, okRec.Code)
+	clk.Advance(time.Minute)
+
+	// 5th failure within 15 min triggers the 15-minute lockout.
+	fifthFail := doJSON(t, r, http.MethodPost, "/api/v1/auth/login", map[string]any{
+		"identifier": "08031234567",
+		"password":   "wrongpass",
+	})
+	require.Equal(t, http.StatusUnauthorized, fifthFail.Code)
+
+	// 6th attempt even with CORRECT password is blocked with identical generic 401 message (TC11).
+	clk.Advance(time.Minute)
+	sixthAttempt := doJSON(t, r, http.MethodPost, "/api/v1/auth/login", map[string]any{
+		"identifier": "08031234567",
+		"password":   "correctpass99",
+	})
+	require.Equal(t, http.StatusUnauthorized, sixthAttempt.Code)
+	require.Equal(t, fifthFail.Body.String(), sixthAttempt.Body.String())
+
+	// Unknown identifier is counted and returns the exact same 401 JSON (no enumeration).
+	unknownBody := ""
+	for i := range 6 {
+		rec := doJSON(t, r, http.MethodPost, "/api/v1/auth/login", map[string]any{
+			"identifier": "ghost@unknown.ng",
+			"password":   "anything",
+		})
+		require.Equal(t, http.StatusUnauthorized, rec.Code)
+		if i == 0 {
+			unknownBody = rec.Body.String()
+		}
+		require.Equal(t, fifthFail.Body.String(), rec.Body.String())
+	}
+	require.Equal(t, fifthFail.Body.String(), unknownBody)
+
+	var ghostCount int
+	err := store.Pool().QueryRow(
+		t.Context(),
+		`SELECT count(*) FROM login_attempts WHERE identifier = 'ghost@unknown.ng' AND succeeded = false`,
+	).Scan(&ghostCount)
+	require.NoError(t, err)
+	require.Equal(t, 5, ghostCount, "5 failures recorded before 6th attempt was short-circuited by lockout")
+
+	// After 15 minutes from the 5th failure, the known account can log in again.
+	clk.Advance(15 * time.Minute)
+	unblocked := doJSON(t, r, http.MethodPost, "/api/v1/auth/login", map[string]any{
+		"identifier": "08031234567",
+		"password":   "correctpass99",
+	})
+	require.Equal(t, http.StatusOK, unblocked.Code)
+}

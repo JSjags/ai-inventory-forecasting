@@ -24,9 +24,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the owner, I want repeated bad logins blocked, so that passwords can't be brute-forced.*
 
-- [ ] Five failed logins within 15 minutes block the identifier for 15 minutes (A7); sixth attempt returns 401 with the generic message (TC11)
-- [ ] Unknown identifiers are counted and answered identically (no account enumeration)
-- [ ] Successful login does not reset the window until it expires
+- [x] Five failed logins within 15 minutes block the identifier for 15 minutes (A7); sixth attempt returns 401 with the generic message (TC11)
+- [x] Unknown identifiers are counted and answered identically (no account enumeration)
+- [x] Successful login does not reset the window until it expires
 
 ## E02-S3 Middleware and tenancy
 
