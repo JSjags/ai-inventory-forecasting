@@ -22,9 +22,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I want a query proving stock equals history, so that ledger bugs are caught (thesis 3.4.8).*
 
-- [ ] `make db-check` runs `db/checks/stock_consistency.sql` and prints zero rows on a healthy DB
-- [ ] Integration test that applies random sales/purchases/adjustments then asserts zero rows
-- [ ] Constraint tests: negative stock rejected, duplicate product name rejected, duplicate `client_ref` rejected, product-shape CHECK on expenses
+- [x] `make db-check` runs `db/checks/stock_consistency.sql` and prints zero rows on a healthy DB
+- [x] Integration test that applies random sales/purchases/adjustments then asserts zero rows
+- [x] Constraint tests: negative stock rejected, duplicate product name rejected, duplicate `client_ref` rejected, product-shape CHECK on expenses
 
 ## E01-S3 Typed queries
 

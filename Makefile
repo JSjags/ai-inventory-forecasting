@@ -31,7 +31,18 @@ db-migrate: ## apply goose migrations (idempotent)
 db-reset: ## drop and re-apply all goose migrations (idempotent)
 	@DB_URL="$$(bash scripts/db_url.sh)"; goose -dir db/migrations postgres "$$DB_URL" reset && goose -dir db/migrations postgres "$$DB_URL" up
 db-check: ## stock-consistency invariant query must return zero rows
-	@echo "Not implemented yet: epic E01-S2"; exit 1
+	@DB_URL="$$(bash scripts/db_url.sh)"; \
+	if command -v psql >/dev/null 2>&1; then \
+		OUT="$$(psql "$$DB_URL" -v ON_ERROR_STOP=1 -At -f db/checks/stock_consistency.sql)"; \
+	else \
+		OUT="$$($(COMPOSE) exec -T db psql -U "$${POSTGRES_USER:-fyp}" -d "$${POSTGRES_DB:-fyp}" -v ON_ERROR_STOP=1 -At < db/checks/stock_consistency.sql)"; \
+	fi; \
+	if [ -n "$$OUT" ]; then \
+		echo "FAIL: stock consistency drift detected:"; \
+		echo "$$OUT"; \
+		exit 1; \
+	fi; \
+	echo "ok   db/checks/stock_consistency.sql returned 0 rows"
 gen-sql: ## regenerate sqlc code
 	@echo "Not implemented yet: epic E01-S3"; exit 1
 
