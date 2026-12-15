@@ -159,6 +159,7 @@ erDiagram
 ## 5. Migration conventions
 
 - Tool: **goose** (SQL files). Files `db/migrations/00001_*.sql`, forward-only in practice, each with `-- +goose Up` and `-- +goose Down`.
+- Typed Go data access: **sqlc** (`services/api/sqlc.yaml`, `make gen-sql`) generating `services/api/internal/platform/db/sqlc` over `pgx/v5`, with `db.NewPool` and `(*db.Store).WithTx(ctx, shopID, fn)` in `services/api/internal/platform/db/pool.go` enforcing positive `shopID` and transaction-local tenant context (`ADR-011`).
 - One migration per logical change; never edit an applied migration.
 - Seeds for demo and usability sessions live in `db/seeds/` (not migrations) and are created by epic E12.
 - Money: `NUMERIC(14,2)` NGN. Quantities: `NUMERIC(12,3)` in base units (ADR-009).

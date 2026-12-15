@@ -11,7 +11,7 @@ This repository is a **planning package plus empty scaffold**. It holds the spec
 | Area | State |
 |---|---|
 | Docs, ADRs, OpenAPI, draft SQL schema, epics | Re-baselined 15 Dec 2026 (`docs/sprints/2026-12-15-kickoff.md`). Mermaid, YAML and OpenAPI checks pass. |
-| Go API | Chi skeleton: `/healthz`, `-healthcheck` probe flag for distroless healthchecks, graceful shutdown, 2 tests. `go vet` and `go test` pass |
+| Go API | Chi skeleton + DB layer (E01): `/healthz`, `-healthcheck` probe, goose migrations (`db/migrations/00001_initial_schema.sql`), stock-consistency check (`make db-check`), `sqlc` typed queries (`make gen-sql`), `pgx/v5` pool + `WithTx`. `go vet`, `go test` (testcontainers Postgres 17), and `golangci-lint` pass |
 | ML service | FastAPI skeleton: `/health`; `/extract` and `/forecast` validate request schemas + `X-Internal-Key` then return 501. 6 tests, ruff, mypy, and `make spec-diff` pass (`uv` Python 3.12 venv) |
 | Web | Next.js 16 PWA shell with manifest. `typecheck`, `lint`, `test`, `build` pass |
 | Docker images and `infra/docker-compose.yml` | **Verified healthy (E00-S1).** `make up` boots `db`, `ml`, `api`, and `web` healthy; `ml` is isolated on the internal `backend` network (host `curl :8000` fails; `web` cannot resolve `ml`). |

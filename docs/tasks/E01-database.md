@@ -30,8 +30,8 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the developer, I want sqlc-generated Go code, so that SQL stays explicit but typed (ADR-011).*
 
-- [ ] `services/api/sqlc.yaml` configured against `db/migrations`; `make gen-sql` regenerates `internal/platform/db/sqlc`
-- [ ] pgx pool helper with a `WithTx(ctx, shopID, fn)` function used by every write path
+- [x] `services/api/sqlc.yaml` configured against `db/migrations`; `make gen-sql` regenerates `internal/platform/db/sqlc`
+- [x] pgx pool helper with a `WithTx(ctx, shopID, fn)` function used by every write path
 
 ## Docs to update when this epic changes anything
 

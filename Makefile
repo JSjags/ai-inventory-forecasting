@@ -43,8 +43,8 @@ db-check: ## stock-consistency invariant query must return zero rows
 		exit 1; \
 	fi; \
 	echo "ok   db/checks/stock_consistency.sql returned 0 rows"
-gen-sql: ## regenerate sqlc code
-	@echo "Not implemented yet: epic E01-S3"; exit 1
+gen-sql: ## regenerate sqlc typed Go queries (ADR-011)
+	cd services/api && sqlc generate
 
 # ---------- go api ----------
 api-run: ## run the Go API locally
