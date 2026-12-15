@@ -3,8 +3,8 @@ SHELL := /bin/bash
 COMPOSE := docker compose -f infra/docker-compose.yml --env-file .env
 ML_DIR := services/ml
 ML_VENV := $(ML_DIR)/.venv
-ML_PY := $(abspath $(ML_VENV))/bin/python
-ML_BIN := $(abspath $(ML_VENV))/bin
+ML_PY := $(CURDIR)/$(ML_VENV)/bin/python
+ML_BIN := $(CURDIR)/$(ML_VENV)/bin
 
 .DEFAULT_GOAL := help
 .PHONY: help up down logs ps db-migrate db-reset db-check gen-sql api-run api-test api-lint \
@@ -44,14 +44,14 @@ api-lint: ## golangci-lint (install separately)
 	cd services/api && golangci-lint run
 
 # ---------- ml service ----------
-ml-install: ## create venv and install the ML service with dev extras
-	python3 -m venv $(ML_VENV)
-	$(ML_BIN)/pip install -q -e "$(ML_DIR)[dev]"
+ml-install: ## create Python 3.12 venv with uv and install the ML service with dev extras
+	uv venv --python 3.12 --clear "$(ML_VENV)"
+	uv pip install --link-mode=copy --python "$(ML_PY)" -e "$(ML_DIR)[dev]"
 ml-run: ## run the ML service locally
-	cd $(ML_DIR) && $(ML_BIN)/uvicorn app.main:app --reload --port 8000
+	cd "$(ML_DIR)" && "$(ML_BIN)/uvicorn" app.main:app --reload --port 8000
 ml-test: ## ruff + mypy + pytest
-	@test -x $(ML_PY) || $(MAKE) ml-install
-	cd $(ML_DIR) && $(ML_BIN)/ruff check . && $(ML_BIN)/mypy app && $(ML_BIN)/pytest
+	@test -x "$(ML_PY)" || $(MAKE) ml-install
+	cd "$(ML_DIR)" && "$(ML_BIN)/ruff" check . && "$(ML_BIN)/mypy" app && "$(ML_BIN)/pytest"
 
 # ---------- web ----------
 web-install: ## npm install
@@ -68,8 +68,8 @@ e2e: ## Playwright against the running stack
 
 # ---------- specs and docs ----------
 spec-validate: ## YAML, contracts, OpenAPI and Mermaid validation
-	@test -x $(ML_PY) || $(MAKE) ml-install
-	PYTHON=$(ML_PY) scripts/validate_specs.sh
+	@test -x "$(ML_PY)" || $(MAKE) ml-install
+	PYTHON="$(ML_PY)" scripts/validate_specs.sh
 spec-diff: ## FastAPI generated spec must equal docs/api/openapi.ml.yaml (epic E00-S4)
 	@echo "Not implemented yet: epic E00 story 4"; exit 1
 sync-workflows: ## regenerate .agents/workflows from .agents/skills

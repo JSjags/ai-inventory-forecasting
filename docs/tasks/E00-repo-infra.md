@@ -13,10 +13,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the developer, I want one command to start db, api, ml and web, so that every agent works against the same environment.*
 
-- [ ] `make up` starts `db`, `api`, `ml`, `web`; `docker compose ps` shows all healthy (fix the untested Dockerfiles and compose file; this scaffold was built without Docker)
-- [ ] `GET http://localhost:8080/healthz` and `GET http://localhost:8000/health` return 200; web serves on :3000
-- [ ] `ml` is on an internal-only network; only `api` can reach it (verify with a curl from the host that must fail)
-- [ ] `.env.example` documents every variable; `make up` fails with a clear message if `.env` is missing
+- [x] `make up` starts `db`, `api`, `ml`, `web`; `docker compose ps` shows all healthy (fix the untested Dockerfiles and compose file; this scaffold was built without Docker)
+- [x] `GET http://localhost:8080/healthz` and internal `GET http://ml:8000/health` (inside Compose, per OPEN_QUESTIONS B16) return 200; web serves on :3000
+- [x] `ml` is on an internal-only network; only `api` can reach it (verify with a curl from the host that must fail)
+- [x] `.env.example` documents every variable; `make up` fails with a clear message if `.env` is missing
 
 ## E00-S2 Local quality gates
 

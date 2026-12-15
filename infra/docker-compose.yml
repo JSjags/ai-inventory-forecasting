@@ -70,6 +70,11 @@ services:
       NIGHTLY_CRON: ${NIGHTLY_CRON:-0 2 * * *}
       TZ: Africa/Lagos
     ports: ["8080:8080"]
+    healthcheck:
+      test: ["CMD", "/api", "-healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks: [backend, frontend]
 
   web:
@@ -77,8 +82,14 @@ services:
       context: ../apps/web
       args:
         NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080}
-    depends_on: [api]
+    depends_on:
+      api: { condition: service_healthy }
     ports: ["3000:3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     networks: [frontend]
 
 networks:

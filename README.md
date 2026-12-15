@@ -6,17 +6,17 @@ A small-shop trader types a sale, purchase or expense in English or Nigerian Pid
 
 This repository is a **planning package plus empty scaffold**. It holds the specification, architecture, API contracts, backlog and agent instructions. Feature code has not been written yet. Google Antigravity agents are meant to build it, epic by epic.
 
-## Status (9 Dec 2026)
+## Status (15 Dec 2026)
 
 | Area | State |
 |---|---|
-| Docs, ADRs, OpenAPI, draft SQL schema, epics | Written. Mermaid, YAML and OpenAPI checks pass. The schema DDL was loaded into PostgreSQL 19.0 and its constraints were exercised |
-| Go API | Chi skeleton: `/healthz`, graceful shutdown, 1 test. `go vet` and `go test` pass |
-| ML service | FastAPI skeleton: `/health`; `/extract` and `/forecast` check the key then return 501. 3 tests, ruff and mypy pass |
-| Web | Next.js 16 PWA shell with manifest. `typecheck`, `lint`, `test`, `build` and `gen:api` pass |
-| Docker images and `infra/docker-compose.yml` | **Never built.** The box that produced this had no Docker. Epic E00 story 1 is to run `make up` and fix what breaks |
-| Makefile | Written, **never run** (no `make` on that box). The commands inside each target were run by hand |
-| CI, git remote | None yet |
+| Docs, ADRs, OpenAPI, draft SQL schema, epics | Re-baselined 15 Dec 2026 (`docs/sprints/2026-12-15-kickoff.md`). Mermaid, YAML and OpenAPI checks pass. |
+| Go API | Chi skeleton: `/healthz`, `-healthcheck` probe flag for distroless healthchecks, graceful shutdown, 2 tests. `go vet` and `go test` pass |
+| ML service | FastAPI skeleton: `/health`; `/extract` and `/forecast` check the key then return 501. 3 tests, ruff and mypy pass (`uv` Python 3.12 venv) |
+| Web | Next.js 16 PWA shell with manifest. `typecheck`, `lint`, `test`, `build` pass |
+| Docker images and `infra/docker-compose.yml` | **Verified healthy (E00-S1).** `make up` boots `db`, `ml`, `api`, and `web` healthy; `ml` is isolated on the internal `backend` network (host `curl :8000` fails; `web` cannot resolve `ml`). |
+| Makefile | Verified (`make up`, `make ps`, `make check`, path-space safe, `uv` Python 3.12). |
+| CI, git remote | E00-S3 next; GitHub remote pending (`OPEN_QUESTIONS E3`). |
 
 ## Run it
 
@@ -103,6 +103,6 @@ Antigravity changes quickly, so re-check if something stops loading. This is wha
 
 ## Known gaps
 
-- Docker and docker-compose untested. Makefile never executed. No CI. Hosting choice is open (`docs/DEPLOYMENT.md`): the ML service does not fit Render's free 512 MB tier.
+- No GitHub remote yet (CI workflow added in E00-S3; remote needed for Actions). Hosting choice is open (`docs/DEPLOYMENT.md`): the ML service does not fit Render's free 512 MB tier.
 - Hosting and library facts in the docs were true on 9 Dec 2026 and should be re-checked before deployment.
-- The timeline is tight: Sprints 1 and 2 of the Chapter 3 plan have already passed with nothing built. `docs/ROADMAP.md` re-plans from 9 Dec and defines fallbacks (gates G1 to G5).
+- The timeline is tight: Sprints 1 and 2 of the Chapter 3 plan had already passed before coding began. `docs/ROADMAP.md` is re-baselined from 15 Dec 2026 and defines fallbacks (gates G1 to G5).

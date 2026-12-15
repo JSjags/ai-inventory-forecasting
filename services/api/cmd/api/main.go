@@ -7,6 +7,8 @@ package main
 import (
 	"context"
 	"errors"
+	"flag"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -20,7 +22,7 @@ import (
 
 func newRouter() http.Handler {
 	r := chi.NewRouter()
-	r.Use(middleware.RequestID, middleware.RealIP, middleware.Recoverer)
+	r.Use(middleware.RequestID, middleware.Recoverer)
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
@@ -29,9 +31,40 @@ func newRouter() http.Handler {
 	return r
 }
 
+func runHealthcheck(ctx context.Context, client *http.Client, url string) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return err
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("healthcheck status %d", resp.StatusCode)
+	}
+	return nil
+}
+
 func main() {
+	healthcheck := flag.Bool("healthcheck", false, "probe local /healthz and exit non-zero on failure")
+	flag.Parse()
+
+	port := envOr("API_PORT", "8080")
+	if *healthcheck {
+		ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		client := &http.Client{Timeout: 3 * time.Second}
+		err := runHealthcheck(ctx, client, "http://127.0.0.1:"+port+"/healthz")
+		cancel()
+		if err != nil {
+			os.Exit(1)
+		}
+		os.Exit(0)
+	}
+
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	addr := ":" + envOr("API_PORT", "8080")
+	addr := ":" + port
 	srv := &http.Server{
 		Addr:              addr,
 		Handler:           newRouter(),

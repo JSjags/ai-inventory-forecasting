@@ -4,11 +4,19 @@ import os, pathlib, re, subprocess, sys, tempfile, shutil
 
 root = pathlib.Path(__file__).resolve().parent.parent
 files = [f for f in [root / "README.md", *sorted((root / "docs").rglob("*.md"))] if f.exists()]
-chrome = os.environ.get("PUPPETEER_EXECUTABLE_PATH") or shutil.which("google-chrome") or shutil.which("chromium")
+mac_chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+chrome = (
+    os.environ.get("PUPPETEER_EXECUTABLE_PATH")
+    or shutil.which("google-chrome")
+    or shutil.which("chromium")
+    or (mac_chrome if pathlib.Path(mac_chrome).exists() else None)
+)
 cfg = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
 cfg.write('{"args":["--no-sandbox"]}'); cfg.close()
 env = {**os.environ, "PUPPETEER_EXECUTABLE_PATH": chrome or ""}
-mmdc = shutil.which("mmdc") or ["npx", "--yes", "@mermaid-js/mermaid-cli"]
+if chrome:
+    env.setdefault("PUPPETEER_SKIP_DOWNLOAD", "true")
+mmdc = shutil.which("mmdc") or ["npx", "--yes", "-p", "@mermaid-js/mermaid-cli", "-p", "puppeteer", "mmdc"]
 mmdc = [mmdc] if isinstance(mmdc, str) else mmdc
 n = bad = 0
 for f in files:
