@@ -104,12 +104,13 @@ jobs:
       - name: Install ML dev environment
         working-directory: services/ml
         run: uv sync --frozen --extra dev --python 3.12
-      - name: Lint, typecheck, and test
+      - name: Lint, typecheck, test, and OpenAPI contract diff
         working-directory: services/ml
         run: |
           uv run --no-sync ruff check .
           uv run --no-sync mypy app
           uv run --no-sync pytest
+          uv run --no-sync python ../../scripts/spec_diff.py
 
   web:
     name: Web PWA (typecheck, lint, test, build)

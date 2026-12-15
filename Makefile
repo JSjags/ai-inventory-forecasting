@@ -69,12 +69,13 @@ e2e: ## Playwright against the running stack
 spec-validate: ## YAML, contracts, OpenAPI and Mermaid validation
 	@test -x "$(ML_PY)" || $(MAKE) ml-install
 	PYTHON="$(ML_PY)" scripts/validate_specs.sh
-spec-diff: ## FastAPI generated spec must equal docs/api/openapi.ml.yaml (epic E00-S4)
-	@echo "Not implemented yet: epic E00 story 4"; exit 1
+spec-diff: ## FastAPI generated spec must match docs/api/openapi.ml.yaml (E00-S4)
+	@test -x "$(ML_PY)" || $(MAKE) ml-install
+	"$(ML_PY)" scripts/spec_diff.py
 sync-workflows: ## regenerate .agents/workflows from .agents/skills
 	python3 scripts/sync_workflows.py
 
-check: api-test ml-test web-test spec-validate ## everything that must be green before you finish
+check: api-test ml-test web-test spec-validate spec-diff ## everything that must be green before you finish
 
 # ---------- data, experiments, reports (epics E04-E14) ----------
 fetch-data: ## download Favorita via Kaggle CLI (E04)

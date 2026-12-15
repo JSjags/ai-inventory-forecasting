@@ -41,7 +41,12 @@ Status values: **Fixed** = decided in the thesis or by Jesse, do not change; **P
 
 ## ADR-005 REST + JSON, `/api/v1`, OpenAPI contract
 
-**Decision.** Components talk only through REST/JSON. Public paths start `/api/v1` so later changes ship as a new version without breaking the installed app (thesis 3.4.10). The specs in `docs/api/` are the contract: the Go API is written against `openapi.api.yaml` (types generated for the web app with `openapi-typescript`), and CI diffs FastAPI's generated `/openapi.json` against `openapi.ml.yaml`. **Consequences.** Contract changes need the `add-endpoint` skill and an edit to the YAML in the same commit.
+**Decision.** Components talk only through REST/JSON. Public paths start `/api/v1` so later changes ship as a new version without breaking the installed app (thesis 3.4.10). The specs in `docs/api/` are the contract:
+- **Go API → Web PWA:** `make gen-api-types` runs `cd apps/web && npm run gen:api` (`openapi-typescript ../../docs/api/openapi.api.yaml -o src/lib/api/schema.d.ts`) to generate TypeScript types from `docs/api/openapi.api.yaml`. Do not hand-write API response types in `apps/web`.
+- **FastAPI ML service:** `make spec-diff` runs `scripts/spec_diff.py` against FastAPI's live `app.openapi()` and `docs/api/openapi.ml.yaml` (ignoring `info.version`, normalising OpenAPI 3.0.3 vs 3.1.0 nullability), failing CI (`ml` job) and `make check` on any path, method, security, or schema drift.
+- **Spec linting:** `make spec-validate` runs `scripts/validate_specs.sh` (YAML, golden contracts, Redocly OpenAPI lint, and Mermaid diagram rendering).
+
+**Consequences.** Contract changes need the `add-endpoint` skill, an edit to the YAML, regenerated TypeScript types (`make gen-api-types`), and green `make spec-validate spec-diff` in the same commit.
 
 ## ADR-006 Restock formulas in Go; golden vectors
 

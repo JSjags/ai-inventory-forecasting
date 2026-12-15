@@ -38,9 +38,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the developer, I want generated types and a spec diff, so that the web app, Go API and ML service cannot drift from `docs/api/*.yaml`.*
 
-- [ ] `make gen-api-types` writes TypeScript types from `openapi.api.yaml` to `apps/web/src/lib/api/schema.d.ts`
-- [ ] `make spec-diff` fails if FastAPI's `/openapi.json` differs from `openapi.ml.yaml` (ignore `info.version`)
-- [ ] ADR-005 updated with the exact commands
+- [x] `make gen-api-types` writes TypeScript types from `openapi.api.yaml` to `apps/web/src/lib/api/schema.d.ts`
+- [x] `make spec-diff` fails if FastAPI's `/openapi.json` differs from `openapi.ml.yaml` (ignore `info.version`)
+- [x] ADR-005 updated with the exact commands
 
 ## Docs to update when this epic changes anything
 
