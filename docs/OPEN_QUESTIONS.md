@@ -75,4 +75,4 @@ Legend: **Default** = what the repo does until you decide. **Blocks** = first ep
 |---|---|---|
 | E1 | Real weekly capacity for 9 Dec - 10 Jan (the plan assumes about 5-6 h on weekdays, 3-4 on weekends, with agents drafting). | as stated |
 | E2 | Real-time features (live dashboard push) and the optional RAG Q&A are **not in the evaluated scope**. Do you want them as stretch after 11 Jan? | stretch epic E15, off by default |
-| E3 | Git remote and CI: create `JSjags/ai-inventory-forecasting` on GitHub (private) and enable Actions? Not done by this scaffold. | local git only |
+| E3 | Git remote and CI: create `JSjags/ai-inventory-forecasting` on GitHub (private) and enable Actions? `.github/workflows/ci.yml` is written in E00-S3, but no GitHub remote exists yet to run Actions or enforce branch protection. | local git only until remote is pushed |

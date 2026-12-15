@@ -56,9 +56,9 @@ Rules: measures and success criteria are those in Table 3.13 and were fixed befo
 - Nightly job: log duration per shop; the 2-minute `/forecast` batch limit must hold for the demo shop's product count.
 - PWA: Lighthouse PWA/performance run on a throttled mobile profile at M4.
 
-## 5. CI (GitHub Actions, once a remote exists)
+## 5. CI (GitHub Actions, `.github/workflows/ci.yml`)
 
-Jobs with path filters: `api` (vet, lint, test with Postgres service), `ml` (ruff, mypy, pytest, spec diff), `web` (typecheck, lint, vitest, build), `contracts` (`scripts/validate_specs.sh`), `e2e` (Compose + Playwright, nightly). A pull request cannot merge with a failing job. `make check` runs the same commands locally.
+Path-filtered jobs (`dorny/paths-filter`) run on push/PR to `main` (and all jobs on `workflow_dispatch`): `api` (`go vet`, `go test -race`, `golangci-lint` with Postgres 17 service), `ml` (`uv sync --frozen`, `ruff`, `mypy`, `pytest`, plus `make spec-diff` once E00-S4 lands), `web` (`typecheck`, `lint`, `vitest`, `next build`), and `contracts` (`scripts/validate_specs.sh` + `gitleaks`). Nightly `e2e` (Compose + Playwright) is added in E12. Once the GitHub remote is created (`OPEN_QUESTIONS E3`), protect `main` so failing checks block merge. `make check` runs the same checks locally.
 
 ## 6. Evidence for Chapter Four
 

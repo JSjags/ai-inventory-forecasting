@@ -16,7 +16,7 @@ This repository is a **planning package plus empty scaffold**. It holds the spec
 | Web | Next.js 16 PWA shell with manifest. `typecheck`, `lint`, `test`, `build` pass |
 | Docker images and `infra/docker-compose.yml` | **Verified healthy (E00-S1).** `make up` boots `db`, `ml`, `api`, and `web` healthy; `ml` is isolated on the internal `backend` network (host `curl :8000` fails; `web` cannot resolve `ml`). |
 | Makefile | Verified (`make up`, `make ps`, `make check`, path-space safe, `uv` Python 3.12). |
-| CI, git remote | E00-S3 next; GitHub remote pending (`OPEN_QUESTIONS E3`). |
+| CI, git remote | `.github/workflows/ci.yml` added with path-filtered `api`, `ml`, `web`, and `contracts` jobs (E00-S3); awaiting GitHub remote (`OPEN_QUESTIONS E3`) to run Actions and enable branch protection. |
 
 ## Run it
 
@@ -103,6 +103,6 @@ Antigravity changes quickly, so re-check if something stops loading. This is wha
 
 ## Known gaps
 
-- No GitHub remote yet (CI workflow added in E00-S3; remote needed for Actions). Hosting choice is open (`docs/DEPLOYMENT.md`): the ML service does not fit Render's free 512 MB tier.
+- No GitHub remote yet (`.github/workflows/ci.yml` is in place; once `JSjags/ai-inventory-forecasting` is created and pushed, enable branch protection on `main` requiring the `api`, `ml`, `web`, and `contracts` CI checks to pass before merge). Hosting choice is open (`docs/DEPLOYMENT.md`): the ML service does not fit Render's free 512 MB tier.
 - Hosting and library facts in the docs were true on 9 Dec 2026 and should be re-checked before deployment.
 - The timeline is tight: Sprints 1 and 2 of the Chapter 3 plan had already passed before coding began. `docs/ROADMAP.md` is re-baselined from 15 Dec 2026 and defines fallbacks (gates G1 to G5).

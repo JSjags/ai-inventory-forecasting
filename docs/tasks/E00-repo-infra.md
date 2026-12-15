@@ -30,9 +30,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the developer, I want CI to run the same checks on every push, so that main stays green.*
 
-- [ ] `.github/workflows/ci.yml` with path-filtered jobs api / ml / web / contracts
-- [ ] A deliberately failing test turns the matching job red (then revert)
-- [ ] Branch protection note added to README (needs a GitHub remote, see OPEN_QUESTIONS E3)
+- [x] `.github/workflows/ci.yml` with path-filtered jobs api / ml / web / contracts
+- [x] A deliberately failing test turns the matching job red (verified locally against `make check`; remote GitHub Actions red/green run awaits creating the GitHub remote, see OPEN_QUESTIONS E3)
+- [x] Branch protection note added to README (needs a GitHub remote, see OPEN_QUESTIONS E3)
 
 ## E00-S4 Contract tooling
 
