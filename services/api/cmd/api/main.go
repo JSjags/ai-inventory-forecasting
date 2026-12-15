@@ -1,7 +1,4 @@
 // Command api is the entry point of the Go + Chi core API.
-//
-// This is a scaffold: it serves only GET /healthz. Everything else is implemented
-// story by story from docs/tasks (E02 onwards) against docs/api/openapi.api.yaml.
 package main
 
 import (
@@ -10,24 +7,67 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
 
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/auth"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/config"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
+	"github.com/go-chi/httprate"
 )
 
-func newRouter() http.Handler {
+type routerDeps struct {
+	cfg         config.Config
+	authHandler *auth.Handler
+}
+
+func newRouter(deps routerDeps) http.Handler {
 	r := chi.NewRouter()
 	r.Use(middleware.RequestID, middleware.Recoverer)
+
+	allowedOrigins := deps.cfg.AllowedOrigins
+	if len(allowedOrigins) == 0 {
+		allowedOrigins = []string{"http://localhost:3000"}
+	}
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   allowedOrigins,
+		AllowedMethods:   []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
+		AllowCredentials: true,
+		MaxAge:           300,
+	}))
+
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
-	// TODO(E02-E10): mount /api/v1 routes here (see docs/api/openapi.api.yaml).
+
+	if deps.authHandler != nil {
+		r.Route("/api/v1", func(v1 chi.Router) {
+			v1.Route("/auth", func(ar chi.Router) {
+				// SECURITY.md S11: per-IP rate limiting on auth routes in addition to account lockout.
+				ar.Use(httprate.LimitBy(30, time.Minute, func(r *http.Request) (string, error) {
+					host, _, err := net.SplitHostPort(r.RemoteAddr)
+					if err != nil {
+						return r.RemoteAddr, nil
+					}
+					return host, nil
+				}))
+				ar.Post("/register", deps.authHandler.Register)
+				ar.Post("/login", deps.authHandler.Login)
+				ar.Post("/refresh", deps.authHandler.Refresh)
+				ar.Post("/logout", deps.authHandler.Logout)
+			})
+		})
+	}
+
 	return r
 }
 
@@ -64,10 +104,32 @@ func main() {
 	}
 
 	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	addr := ":" + port
+	cfg, err := config.Load()
+	if err != nil {
+		logger.Error("load config failed", "err", err)
+		os.Exit(1)
+	}
+
+	var authHandler *auth.Handler
+	if cfg.DatabaseURL != "" {
+		poolCtx, poolCancel := context.WithTimeout(context.Background(), 15*time.Second)
+		pool, poolErr := db.NewPool(poolCtx, cfg.DatabaseURL)
+		poolCancel()
+		if poolErr != nil {
+			logger.Error("connect database failed", "err", poolErr)
+			os.Exit(1)
+		}
+		defer pool.Close()
+
+		store := db.NewStore(pool)
+		authSvc := auth.NewService(store, cfg)
+		authHandler = auth.NewHandler(authSvc, logger)
+	}
+
+	addr := ":" + cfg.APIPort
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newRouter(),
+		Handler:           newRouter(routerDeps{cfg: cfg, authHandler: authHandler}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

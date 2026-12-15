@@ -15,10 +15,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I want to sign up with my phone or email and a password, so that my shop's data is mine.*
 
-- [ ] `POST /auth/register` creates user + shop in one DB transaction; bcrypt cost from `BCRYPT_COST` (A4); requires phone or email; 409 on duplicate
-- [ ] `POST /auth/login` returns a 15-minute JWT (A5) and sets the refresh cookie (HttpOnly, Secure, SameSite=Lax, path `/api/v1/auth`)
-- [ ] `POST /auth/refresh` rotates the refresh token (30 days, A6; stored hashed); reuse of a rotated token revokes the family
-- [ ] `POST /auth/logout` revokes the token and clears the cookie
+- [x] `POST /auth/register` creates user + shop in one DB transaction; bcrypt cost from `BCRYPT_COST` (A4); requires phone or email; 409 on duplicate
+- [x] `POST /auth/login` returns a 15-minute JWT (A5) and sets the refresh cookie (HttpOnly, Secure, SameSite=Lax, path `/api/v1/auth`)
+- [x] `POST /auth/refresh` rotates the refresh token (30 days, A6; stored hashed); reuse of a rotated token revokes the family
+- [x] `POST /auth/logout` revokes the token and clears the cookie
 
 ## E02-S2 Lockout
 

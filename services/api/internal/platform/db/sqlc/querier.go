@@ -9,13 +9,26 @@ import (
 )
 
 type Querier interface {
+	CreateShop(ctx context.Context, arg CreateShopParams) (Shop, error)
+	// Auth, refresh tokens, login lockout, and shop settings queries (epic E02, FR1, NFR4, TR5).
+	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	FindShopByUserID(ctx context.Context, userID int64) (Shop, error)
+	FindUserAndShopByIdentifier(ctx context.Context, lower string) (FindUserAndShopByIdentifierRow, error)
 	GetProductByIDForShop(ctx context.Context, arg GetProductByIDForShopParams) (Product, error)
+	GetRefreshTokenByHashForUpdate(ctx context.Context, tokenHash []byte) (RefreshToken, error)
 	// Core tenant-scoped queries (E01-S3, SECURITY.md S5, DATA_MODEL.md invariants 3 & 5).
 	// Every query on a tenant table requires shop_id from the authenticated JWT.
 	GetShopByID(ctx context.Context, shopID int64) (Shop, error)
+	InsertLoginAttempt(ctx context.Context, arg InsertLoginAttemptParams) error
+	InsertRefreshToken(ctx context.Context, arg InsertRefreshTokenParams) error
 	ListProductsByShop(ctx context.Context, shopID int64) ([]Product, error)
+	ListRecentFailedLoginAttempts(ctx context.Context, arg ListRecentFailedLoginAttemptsParams) ([]ListRecentFailedLoginAttemptsRow, error)
 	// Locks product rows in ascending product_id order inside WithTx to prevent deadlocks (DATA_MODEL invariant 3).
 	LockProductsForUpdate(ctx context.Context, arg LockProductsForUpdateParams) ([]LockProductsForUpdateRow, error)
+	RevokeAllUserRefreshTokens(ctx context.Context, arg RevokeAllUserRefreshTokensParams) error
+	RevokeRefreshTokenByHash(ctx context.Context, arg RevokeRefreshTokenByHashParams) error
+	RevokeRefreshTokenByID(ctx context.Context, arg RevokeRefreshTokenByIDParams) error
+	UpdateShopSettings(ctx context.Context, arg UpdateShopSettingsParams) (Shop, error)
 }
 
 var _ Querier = (*Queries)(nil)
