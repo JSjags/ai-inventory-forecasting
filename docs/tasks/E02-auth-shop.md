@@ -32,10 +32,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I want other shops' data to be invisible, so that my business is private.*
 
-- [ ] Auth middleware verifies signature and expiry with 30 s leeway; sets `shopID` in context
-- [ ] Every repository function requires `shopID`; a reflection test fails the build if any exported method lacks it
-- [ ] Cross-shop access returns 404; altered, expired, missing tokens return 401 (TC12)
-- [ ] Uniform error JSON `{error:{code,message,details}}` with the status codes in thesis 3.4.11 (`internal/httpx`)
+- [x] Auth middleware verifies signature and expiry with 30 s leeway; sets `shopID` in context
+- [x] Every repository function requires `shopID`; a reflection test fails the build if any exported method lacks it
+- [x] Cross-shop access returns 404; altered, expired, missing tokens return 401 (TC12)
+- [x] Uniform error JSON `{error:{code,message,details}}` with the status codes in thesis 3.4.11 (`internal/httpx`)
 
 ## E02-S4 Shop settings
 
