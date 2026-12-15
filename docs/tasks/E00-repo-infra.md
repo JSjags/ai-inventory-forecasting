@@ -22,9 +22,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the developer, I want `make check` to run every linter and test, so that an agent can prove its work.*
 
-- [ ] `make check` runs go vet + test, ruff + mypy + pytest, tsc + eslint + vitest, `scripts/validate_specs.sh`
-- [ ] `make check` is green on a clean clone
-- [ ] pre-commit hook config runs gitleaks and formatters
+- [x] `make check` runs go vet + test, ruff + mypy + pytest, tsc + eslint + vitest, `scripts/validate_specs.sh`
+- [x] `make check` is green on a clean clone
+- [x] pre-commit hook config runs gitleaks and formatters
 
 ## E00-S3 CI
 

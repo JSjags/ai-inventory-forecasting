@@ -32,7 +32,7 @@ open http://localhost:3000       # web (the ML service is internal and not publi
 make down
 ```
 
-Without Docker, per service: `make api-run`, `make ml-install && make ml-run`, `make web-install && make web-dev`. Run `make check` before you finish any task (Go, ML and web tests, then spec validation). `make help` lists every target. Targets that belong to later epics print which epic implements them.
+Without Docker, per service: `make api-run`, `make ml-install && make ml-run`, `make web-install && make web-dev`. Run `make check` before you finish any task (Go, ML and web tests, then spec validation), and install local secret/format hooks with `pre-commit install` (`.pre-commit-config.yaml` runs `gitleaks`, `ruff`, `gofmt`, and YAML/file checks). `make help` lists every target. Targets that belong to later epics print which epic implements them.
 
 ## How the system fits together
 

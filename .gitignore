@@ -40,8 +40,11 @@ services/ml/data/notes/*
 !services/ml/data/notes/INFORMATION_SHEET.md
 !services/ml/data/notes/CONSENT_FORM.md
 !services/ml/data/notes/label_studio_config.xml
+!services/ml/data/notes/MANIFEST.json
 !services/ml/data/**/.gitkeep
 services/ml/models/*
+!services/ml/models/*/
+!services/ml/models/*/*/
 !services/ml/models/**/manifest.json
 !services/ml/models/.gitkeep
 *.parquet

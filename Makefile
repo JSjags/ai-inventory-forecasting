@@ -44,9 +44,8 @@ api-lint: ## golangci-lint (install separately)
 	cd services/api && golangci-lint run
 
 # ---------- ml service ----------
-ml-install: ## create Python 3.12 venv with uv and install the ML service with dev extras
-	uv venv --python 3.12 --clear "$(ML_VENV)"
-	uv pip install --link-mode=copy --python "$(ML_PY)" -e "$(ML_DIR)[dev]"
+ml-install: ## sync Python 3.12 venv from uv.lock with dev extras (ADR-013)
+	cd "$(ML_DIR)" && UV_LINK_MODE=copy uv sync --frozen --extra dev --python 3.12
 ml-run: ## run the ML service locally
 	cd "$(ML_DIR)" && "$(ML_BIN)/uvicorn" app.main:app --reload --port 8000
 ml-test: ## ruff + mypy + pytest
@@ -54,8 +53,8 @@ ml-test: ## ruff + mypy + pytest
 	cd "$(ML_DIR)" && "$(ML_BIN)/ruff" check . && "$(ML_BIN)/mypy" app && "$(ML_BIN)/pytest"
 
 # ---------- web ----------
-web-install: ## npm install
-	cd apps/web && npm install
+web-install: ## npm ci (uses committed package-lock.json)
+	cd apps/web && npm ci
 web-dev: ## next dev
 	cd apps/web && npm run dev
 web-test: ## typecheck + lint + vitest

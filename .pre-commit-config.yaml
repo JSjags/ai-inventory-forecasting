@@ -1,0 +1,35 @@
+# Local pre-commit hooks: secret scanning (SECURITY.md S12) and code formatters.
+# Install locally with: pre-commit install
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.24.2
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-yaml
+        args: [--unsafe]
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.11.4
+    hooks:
+      - id: ruff
+        files: ^services/ml/
+        args: [--fix]
+      - id: ruff-format
+        files: ^services/ml/
+
+  - repo: local
+    hooks:
+      - id: gofmt
+        name: gofmt (services/api)
+        entry: bash -c 'files=$(gofmt -l "$@"); if [ -n "$files" ]; then echo "$files"; exit 1; fi' --
+        language: system
+        files: ^services/api/.*\.go$
