@@ -94,8 +94,9 @@ sync-workflows: ## regenerate .agents/workflows from .agents/skills
 check: api-test ml-test web-test spec-validate spec-diff ## everything that must be green before you finish
 
 # ---------- data, experiments, reports (epics E04-E14) ----------
-fetch-data: ## download Favorita via Kaggle CLI (E04)
-	@echo "Not implemented yet: epic E04"; exit 1
+fetch-data: ## download Favorita via Kaggle CLI into services/ml/data/raw (E04, needs D2 creds)
+	@test -x "$(ML_PY)" || $(MAKE) ml-install
+	cd "$(ML_DIR)" && "$(ML_PY)" -m pipelines.forecasting.fetch_data
 fetch-models: ## fetch released model folders into services/ml/models (E05/E07)
 	@echo "Not implemented yet: epic E05/E07"; exit 1
 report: ## rebuild all Chapter 4 tables and figures from saved CSVs (E14)
