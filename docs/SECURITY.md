@@ -6,11 +6,11 @@ Source: thesis 3.4.3 (NFR4, NFR5), 3.4.11, 3.9. Threat model is deliberately sma
 
 | # | Control | Spec | Test |
 |---|---|---|---|
-| S1 | Passwords stored only as **bcrypt** hashes, cost 12 (A4) | `golang.org/x/crypto/bcrypt`; never log passwords | unit |
-| S2 | Access token: signed JWT, 15 min (A5), claims `sub` (user id), `shop_id`, `exp`; HS256 with `JWT_SECRET` (32+ random bytes, env) | middleware verifies signature and expiry on every protected route | TC12 |
-| S3 | Refresh token: opaque 256-bit random value, 30 days (A6), **HTTP-only, Secure, SameSite=Lax** cookie scoped to `/api/v1/auth`; stored only as SHA-256 hash; rotate on use; logout revokes | `refresh_tokens` table | integration |
-| S4 | Lockout: 5 failed logins in 15 minutes block that account for 15 minutes (A7); error text is generic (401) and the same for unknown identifiers | `login_attempts` table | TC11 |
-| S5 | **Tenant isolation:** every query filters by `shop_id` from the token; another shop's resource returns 404 | repository functions take `shopID` as a required argument; no query without it | TC12 + a test that enumerates repository methods |
+| S1 | Passwords stored only as **bcrypt** hashes, cost 12 (A4) | `golang.org/x/crypto/bcrypt`; never log passwords (`internal/auth`) | unit + integration (E02) |
+| S2 | Access token: signed JWT, 15 min (A5), claims `sub` (user id), `shop_id`, `exp`; HS256 with `JWT_SECRET` (32+ random bytes, env), 30 s leeway | `internal/httpx.RequireAuth` verifies signature and expiry on protected routes | `TestTC12_AuthMiddlewareLeewayAndRejections` |
+| S3 | Refresh token: opaque 256-bit random value, 30 days (A6), **HTTP-only, Secure, SameSite=Lax** cookie scoped to `/api/v1/auth`; stored only as SHA-256 hash; rotate on use (reuse revokes user token family); logout revokes | `refresh_tokens` table (`internal/auth`) | `TestFR1_RegisterLoginRefreshAndLogout` |
+| S4 | Lockout: 5 failed logins in 15 minutes block that account for 15 minutes (A7); error text is generic (401) and the same for unknown identifiers; successful login does not reset window | `login_attempts` table (`internal/auth`) | `TestTC11_LoginLockout` |
+| S5 | **Tenant isolation:** every query filters by `shop_id` from the token; another shop's resource returns 404 | repository functions take `shopID` as a required argument; no query without it | `TestTC12_CrossShopProductReturns404` + `TestNFR4_TenantRepositoryMethodsRequireShopID` |
 | S6 | HTTPS everywhere; HSTS on the web host; cookies `Secure` | host config | manual |
 | S7 | ML service **not reachable from the internet**; rejects requests without `X-Internal-Key` (constant-time compare) | private Compose network; key from env | TC13 |
 | S8 | Input validated in the Go API before the DB; DB constraints are the second check (non-negative stock, shapes) | `go-playground/validator` or hand-written | TC5, TC7 |

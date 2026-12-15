@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/auth"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/httpx"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/config"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db"
 	"github.com/go-chi/chi/v5"
@@ -25,6 +26,7 @@ import (
 
 type routerDeps struct {
 	cfg         config.Config
+	logger      *slog.Logger
 	authHandler *auth.Handler
 }
 
@@ -64,6 +66,18 @@ func newRouter(deps routerDeps) http.Handler {
 				ar.Post("/login", deps.authHandler.Login)
 				ar.Post("/refresh", deps.authHandler.Refresh)
 				ar.Post("/logout", deps.authHandler.Logout)
+			})
+
+			v1.Group(func(pr chi.Router) {
+				pr.Use(httpx.RequireAuth(
+					func(tok string, at time.Time) (int64, int64, error) {
+						return auth.ParseAccessToken([]byte(deps.cfg.JWTSecret), tok, at)
+					},
+					time.Now,
+					deps.logger,
+				))
+				pr.Get("/shop", deps.authHandler.GetShop)
+				pr.Patch("/shop", deps.authHandler.UpdateShop)
 			})
 		})
 	}
@@ -129,7 +143,7 @@ func main() {
 	addr := ":" + cfg.APIPort
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newRouter(routerDeps{cfg: cfg, authHandler: authHandler}),
+		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

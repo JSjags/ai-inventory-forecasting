@@ -41,7 +41,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I want to change my service level and restock day, so that advice matches how I buy.*
 
-- [ ] `GET/PATCH /shop`; `service_level` restricted to 0.90/0.95/0.975/0.99; `restock_interval_days` 1-60; 422 otherwise
+- [x] `GET/PATCH /shop`; `service_level` restricted to 0.90/0.95/0.975/0.99; `restock_interval_days` 1-60; 422 otherwise
 
 ## Docs to update when this epic changes anything
 

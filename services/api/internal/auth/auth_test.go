@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/auth"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/httpx"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/config"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db"
 	"github.com/go-chi/chi/v5"
@@ -91,6 +92,17 @@ func newTestAuthEnv(t *testing.T) (*chi.Mux, *auth.Service, *db.Store, *testCloc
 	r.Post("/api/v1/auth/login", handler.Login)
 	r.Post("/api/v1/auth/refresh", handler.Refresh)
 	r.Post("/api/v1/auth/logout", handler.Logout)
+	r.Group(func(pr chi.Router) {
+		pr.Use(httpx.RequireAuth(
+			func(tok string, at time.Time) (int64, int64, error) {
+				return auth.ParseAccessToken([]byte(cfg.JWTSecret), tok, at)
+			},
+			clk.Now,
+			logger,
+		))
+		pr.Get("/api/v1/shop", handler.GetShop)
+		pr.Patch("/api/v1/shop", handler.UpdateShop)
+	})
 
 	cleanup := func() {
 		pool.Close()
@@ -293,4 +305,64 @@ func TestTC11_LoginLockout(t *testing.T) {
 		"password":   "correctpass99",
 	})
 	require.Equal(t, http.StatusOK, unblocked.Code)
+}
+
+func TestE02S4_ShopSettings(t *testing.T) {
+	r, _, _, _, _, cleanup := newTestAuthEnv(t)
+	defer cleanup()
+
+	// Register trader and obtain JWT.
+	reg := doJSON(t, r, http.MethodPost, "/api/v1/auth/register", map[string]any{
+		"name":      "Amina",
+		"email":     "amina@shop.ng",
+		"password":  "strongpass123",
+		"shop_name": "Amina Provisions",
+	})
+	require.Equal(t, http.StatusCreated, reg.Code)
+	var authResp auth.AuthResponse
+	require.NoError(t, json.Unmarshal(reg.Body.Bytes(), &authResp))
+
+	doAuthed := func(method, path string, body any) *httptest.ResponseRecorder {
+		var buf bytes.Buffer
+		if body != nil {
+			require.NoError(t, json.NewEncoder(&buf).Encode(body))
+		}
+		req := httptest.NewRequestWithContext(t.Context(), method, path, &buf)
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+authResp.AccessToken)
+		rec := httptest.NewRecorder()
+		r.ServeHTTP(rec, req)
+		return rec
+	}
+
+	// Unauthenticated GET /api/v1/shop -> 401.
+	unauthRec := doJSON(t, r, http.MethodGet, "/api/v1/shop", nil)
+	require.Equal(t, http.StatusUnauthorized, unauthRec.Code)
+
+	// Authenticated GET returns defaults (R=7, service_level=0.95).
+	getRec := doAuthed(http.MethodGet, "/api/v1/shop", nil)
+	require.Equal(t, http.StatusOK, getRec.Code)
+	var shop auth.ShopResponse
+	require.NoError(t, json.Unmarshal(getRec.Body.Bytes(), &shop))
+	require.Equal(t, "Amina Provisions", shop.Name)
+	require.Equal(t, int32(7), shop.RestockIntervalDays)
+	require.InDelta(t, 0.95, shop.ServiceLevel, 1e-6)
+
+	// Invalid service_level -> 422.
+	badSL := doAuthed(http.MethodPatch, "/api/v1/shop", map[string]any{"service_level": 0.85})
+	require.Equal(t, http.StatusUnprocessableEntity, badSL.Code)
+
+	// Invalid restock_interval_days (0 and 61) -> 422.
+	require.Equal(t, http.StatusUnprocessableEntity, doAuthed(http.MethodPatch, "/api/v1/shop", map[string]any{"restock_interval_days": 0}).Code)
+	require.Equal(t, http.StatusUnprocessableEntity, doAuthed(http.MethodPatch, "/api/v1/shop", map[string]any{"restock_interval_days": 61}).Code)
+
+	// Valid update -> 200 with updated values persisted.
+	updRec := doAuthed(http.MethodPatch, "/api/v1/shop", map[string]any{
+		"restock_interval_days": 14,
+		"service_level":         0.975,
+	})
+	require.Equal(t, http.StatusOK, updRec.Code)
+	require.NoError(t, json.Unmarshal(updRec.Body.Bytes(), &shop))
+	require.Equal(t, int32(14), shop.RestockIntervalDays)
+	require.InDelta(t, 0.975, shop.ServiceLevel, 1e-6)
 }
