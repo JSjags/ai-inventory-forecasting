@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#0b6e4f"/><path d="M128 352V160h64v192zm96 0V224h64v128zm96 0V128h64v224z" fill="#fff"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Stock Advisor">
+  <rect width="512" height="512" rx="96" fill="#1D4ED8"/>
+  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#DBEAFE" stroke-opacity="0.28" stroke-width="10"/>
+  <rect x="112" y="264" width="68" height="136" rx="14" fill="#DBEAFE"/>
+  <rect x="222" y="196" width="68" height="204" rx="14" fill="#FFFFFF"/>
+  <rect x="332" y="128" width="68" height="272" rx="14" fill="#FFFFFF"/>
+  <circle cx="366" cy="96" r="20" fill="#2DD4BF"/>
+</svg>

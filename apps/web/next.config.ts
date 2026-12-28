@@ -1,10 +1,24 @@
+import { withSerwist } from "@serwist/turbopack";
 import type { NextConfig } from "next";
 
-// Scaffold config. Epic E11 wires the Serwist service worker (see docs/DECISIONS.md ADR-001)
-// and security headers (docs/SECURITY.md S6, S14).
 const nextConfig: NextConfig = {
   output: "standalone",
   reactStrictMode: true,
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
+    ];
+  },
 };
 
-export default nextConfig;
+export default withSerwist(nextConfig);

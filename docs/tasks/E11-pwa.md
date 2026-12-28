@@ -15,9 +15,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I want to install the app and open it offline.*
 
-- [ ] Next.js App Router + TypeScript; `app/manifest.ts` with icons; Serwist service worker precaches the app shell; registered only in production build
+- [x] Next.js App Router + TypeScript; `app/manifest.ts` with icons; Serwist service worker precaches the app shell; registered only in production build
 - [ ] Opens with no network (Playwright offline test); installable (Lighthouse PWA audit passes)
-- [ ] API client generated from OpenAPI types; access token in memory; refresh via cookie; 401 triggers one refresh then login
+- [x] API client generated from OpenAPI types; access token in memory; refresh via cookie; 401 triggers one refresh then login
 
 ## E11-S2 Auth and products screens
 
