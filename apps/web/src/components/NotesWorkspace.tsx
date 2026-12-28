@@ -259,19 +259,25 @@ export function NotesWorkspace() {
     const clientRef = createClientRef();
 
     // Offline path: immediately persist to IndexedDB outbox with a UUID client_ref.
+    // Clear the composer immediately so rapid back-to-back offline notes are never wiped by async Background Sync registration.
     if (!isOnline) {
-      await outbox.enqueue({
-        client_ref: clientRef,
-        note_type: noteType,
-        text: trimmed,
-      });
       setText("");
-      setComposerNotice({
-        variant: "warning",
-        title: "Saved offline — waiting to sync",
-        message:
-          "Your note is safely stored on this device and will sync in order once signal returns.",
-      });
+      try {
+        await outbox.enqueue({
+          client_ref: clientRef,
+          note_type: noteType,
+          text: trimmed,
+        });
+        setComposerNotice({
+          variant: "warning",
+          title: "Saved offline — waiting to sync",
+          message:
+            "Your note is safely stored on this device and will sync in order once signal returns.",
+        });
+      } catch (err) {
+        setText(trimmed);
+        setComposerError(formatApiError(err));
+      }
       return;
     }
 

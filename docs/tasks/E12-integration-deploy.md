@@ -13,9 +13,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I need executed test cases for Chapter 4.*
 
-- [ ] Playwright suite against the Compose stack with the real ML service and a small test model or the mock for TC1-TC13
-- [ ] `reports/tests/functional_results.csv` filled by a script with id, expected, actual, pass/fail
-- [ ] Failure injection scripts: stop `ml` during submission (TC9) and during the nightly run (TC10)
+- [x] Playwright suite against the Compose stack with the real ML service and a small test model or the mock for TC1-TC13
+- [x] `reports/tests/functional_results.csv` filled by a script with id, expected, actual, pass/fail
+- [x] Failure injection scripts: stop `ml` during submission (TC9) and during the nightly run (TC10)
 
 ## E12-S2 Demo data and smoke
 
@@ -37,7 +37,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 *As the researcher, I verify NFR2, NFR5, NFR7.*
 
 - [ ] Extraction latency measured on the serving machine and recorded
-- [ ] Config test proves the LLM client is disabled when `APP_ENV=production`; network capture shows no outbound LLM calls
+- [x] Config test proves the LLM client is disabled when `APP_ENV=production`; network capture shows no outbound LLM calls
 - [ ] Install and use on a real low-cost Android phone in Chrome; Lighthouse report saved
 
 ## Docs to update when this epic changes anything

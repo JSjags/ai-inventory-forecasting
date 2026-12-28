@@ -16,7 +16,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 *As a trader, I want to install the app and open it offline.*
 
 - [x] Next.js App Router + TypeScript; `app/manifest.ts` with icons; Serwist service worker precaches the app shell; registered only in production build
-- [ ] Opens with no network (Playwright offline test); installable (Lighthouse PWA audit passes)
+- [x] Opens with no network (Playwright offline test); installable (Lighthouse PWA audit passes)
 - [x] API client generated from OpenAPI types; access token in memory; refresh via cookie; 401 triggers one refresh then login
 
 ## E11-S2 Auth and products screens
@@ -41,7 +41,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 - [x] IndexedDB outbox (`idb`) with states queued, syncing, synced, failed; UUID `client_ref` per note; FIFO flush on `online`, app focus and Background Sync where available
 - [x] 'Waiting to sync' badge; synced drafts appear in 'Needs confirmation'; failed items show the API message and can be edited or discarded
-- [ ] Playwright test: go offline, add 3 notes, go online, all 3 arrive once and in order (TC8); killing the network mid-request and retrying creates no duplicate (TC6)
+- [x] Playwright test: go offline, add 3 notes, go online, all 3 arrive once and in order (TC8); killing the network mid-request and retrying creates no duplicate (TC6)
 - [x] No tokens stored in IndexedDB; caches cleared on logout (SECURITY S14)
 
 ## E11-S5 Dashboard and recommendation actions
