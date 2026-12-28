@@ -101,7 +101,15 @@ func similarity(a, b string) float64 {
 	}
 	dice := (2.0 * float64(inter)) / float64(len(setA)+len(setB))
 
-	return math.Max(levSim, dice)
+	// Token containment: rewards single-word or short brand shorthands like "gino" -> "gino tomato"
+	// or "peak" -> "peak milk" when every query token matches a product token.
+	contain := 0.0
+	if inter > 0 && inter == len(setA) && len(ra) >= 3 {
+		lenRatio := math.Min(1.0, float64(len(ra))/float64(len(rb)))
+		contain = 0.80 + 0.15*lenRatio
+	}
+
+	return math.Max(math.Max(levSim, dice), contain)
 }
 
 func levenshtein(a, b []rune) int {

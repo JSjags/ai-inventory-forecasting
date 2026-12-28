@@ -16,9 +16,10 @@ func NewMockClient() *MockClient {
 }
 
 var (
-	mockQtyRe   = regexp.MustCompile(`(?i)\b(half|quarter|one|two|three|four|five|six|seven|eight|nine|ten|\d+(?:\.\d+)?)\b`)
-	mockUnitRe  = regexp.MustCompile(`(?i)\b(cartons?|ctns?|packs?|pkts?|bags?|tins?|bottles?|pcs?|pieces?|sachets?|rolls?|crates?|dozens?|kg|litres?|liters?)\b`)
-	mockPriceRe = regexp.MustCompile(`(?i)(?:₦|ngn|n)?\s*\d[\d,]*(?:\.\d+)?\s*(?:k|naira)?\s*(?:each|per\s+\w+)?`)
+	mockQtyRe    = regexp.MustCompile(`(?i)\b(half|quarter|one|two|three|four|five|six|seven|eight|nine|ten|\d+(?:\.\d+)?)\b`)
+	mockUnitRe   = regexp.MustCompile(`(?i)\b(cartons?|ctns?|packs?|pkts?|bags?|tins?|bottles?|pcs?|pieces?|satchets?|sachets?|rolls?|crates?|dozens?|kg|litres?|liters?|kegs?|buckets?|paints?|rubbers?|cups?|boxes?|jars?|bars?|loaves?|loaf)\b`)
+	mockPriceRe  = regexp.MustCompile(`(?i)(?:₦|ngn|n)?\s*\d[\d,]*(?:\.\d+)?\s*(?:k|naira)?\s*(?:each|per\s+\w+)?`)
+	mockLeadVerb = regexp.MustCompile(`(?i)^(?:i\s+don\s+|we\s+don\s+|i\s+|we\s+)?(?:sell|sold|buy|bought|restock(?:ed)?|pay|paid|spend|spent|collect(?:ed)?)\s+(?:on\s+|for\s+)?`)
 )
 
 // Extract performs lightweight heuristic span extraction for development/demo when ML_MODE=mock.
@@ -108,21 +109,47 @@ func extractClauseSpans(clause string, baseOffset int) []Span {
 		unitSpan = &s
 	}
 
-	// 4. Item span: words between qty/unit and price/end, stripping common Pidgin/English action verbs.
+	// 4. Item span: supports both "4 pack Peak milk" (unit before item) AND
+	// "4 gino satchets" / "5 peak milk tins" (unit after item).
 	itemStart := 0
-	if unitSpan != nil {
-		itemStart = unitSpan.End - baseOffset
+	itemEnd := len(clause)
+	if priceSpan != nil && priceSpan.Start-baseOffset > 0 {
+		itemEnd = priceSpan.Start - baseOffset
+	}
+
+	if qtySpan != nil && unitSpan != nil {
+		qtyRelEnd := qtySpan.End - baseOffset
+		unitRelStart := unitSpan.Start - baseOffset
+		unitRelEnd := unitSpan.End - baseOffset
+		between := strings.Trim(clause[qtyRelEnd:max(qtyRelEnd, unitRelStart)], " ,.-:@")
+		betweenClean := strings.TrimSpace(strings.TrimPrefix(strings.ToLower(between), "of"))
+		after := strings.Trim(clause[min(unitRelEnd, itemEnd):itemEnd], " ,.-:@")
+		if unitRelStart > qtyRelEnd && betweenClean != "" && after == "" {
+			// Unit came after the product name (e.g. "4 gino satchets", "5 peak milk tins").
+			itemStart = qtyRelEnd
+			itemEnd = unitRelStart
+		} else {
+			itemStart = unitRelEnd
+		}
+	} else if unitSpan != nil {
+		unitRelEnd := unitSpan.End - baseOffset
+		if strings.Trim(clause[min(unitRelEnd, itemEnd):itemEnd], " ,.-:@") != "" {
+			itemStart = unitRelEnd
+		} else {
+			itemEnd = unitSpan.Start - baseOffset
+		}
 	} else if qtySpan != nil {
 		itemStart = qtySpan.End - baseOffset
 	}
-	itemEnd := len(clause)
-	if priceSpan != nil && priceSpan.Start-baseOffset > itemStart {
-		itemEnd = priceSpan.Start - baseOffset
-	}
+
 	if itemStart < itemEnd {
 		rawItem := clause[itemStart:itemEnd]
 		trimmed := strings.Trim(rawItem, " ,.-:@")
+		if qtySpan == nil && unitSpan == nil {
+			trimmed = strings.TrimSpace(mockLeadVerb.ReplaceAllString(trimmed, ""))
+		}
 		trimmed = strings.TrimPrefix(trimmed, "of ")
+		trimmed = strings.TrimPrefix(trimmed, "OF ")
 		trimmed = strings.TrimSpace(trimmed)
 		if trimmed != "" {
 			relIdx := strings.Index(clause[itemStart:itemEnd], trimmed)

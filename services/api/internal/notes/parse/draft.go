@@ -208,16 +208,20 @@ func buildTradeDraft(noteType string, g spanGroup, products []ProductCandidate, 
 		}
 		addCheck("unit")
 	}
-	entry.Unit = normUnit
 
 	unitFactor := decimal.NewFromInt(1)
-	if matched != nil && normUnit != "" && normUnit != strings.ToLower(matched.Unit) {
-		if factor, ok := matched.UnitConversions[normUnit]; ok && factor.IsPositive() {
+	if matched != nil && normUnit != "" {
+		matchedBaseNorm := NormalizeUnit(matched.Unit)
+		if normUnit == strings.ToLower(matched.Unit) || (matchedBaseNorm != "" && normUnit == matchedBaseNorm) {
+			// Preserve the shop's exact saved base unit string (e.g. "satchet" matches "sachet").
+			normUnit = matched.Unit
+		} else if factor, ok := matched.UnitConversions[normUnit]; ok && factor.IsPositive() {
 			unitFactor = factor
 		} else {
 			addCheck("unit_conversion")
 		}
 	}
+	entry.Unit = normUnit
 
 	// 4. Parse unit price and total amount, deriving whichever is missing.
 	var priceDec, amtDec decimal.Decimal

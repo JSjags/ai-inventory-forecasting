@@ -173,4 +173,37 @@ func TestTC1_TC2_TC4_BuildDraftEntries(t *testing.T) {
 		require.Equal(t, int64(2), *entries[1].ProductID)
 		require.InDelta(t, 15000.0, *entries[1].Amount, 1e-6)
 	})
+
+	t.Run("TC1/TC4 unit-after-item Pidgin note with brand shorthand and satchet spelling", func(t *testing.T) {
+		ginoCatalogue := []parse.ProductCandidate{
+			{
+				ProductID:       45,
+				Name:            "Gino Tomato",
+				Aliases:         []string{"Gino satchet tomato", "gino tomato"},
+				Unit:            "satchet",
+				PurchaseUnit:    "carton",
+				UnitConversions: map[string]decimal.Decimal{"carton": decimal.NewFromInt(40)},
+				CostPrice:       decimal.NewFromInt(120),
+				SellingPrice:    decimal.NewFromInt(150),
+			},
+		}
+		mock := mlclient.NewMockClient()
+		for _, text := range []string{
+			"I don sell 4 gino satchets",
+			"I don sell 2 gino tomato satchets",
+		} {
+			ext, err := mock.Extract(t.Context(), text)
+			require.NoError(t, err)
+			entries := parse.BuildDraftEntries("sale", text, ext.Spans, ginoCatalogue, 0.72)
+			require.Len(t, entries, 1, "note=%q", text)
+			require.NotNil(t, entries[0].ProductID, "note=%q should match Gino Tomato", text)
+			require.Equal(t, int64(45), *entries[0].ProductID)
+			require.Equal(t, "satchet", entries[0].Unit)
+			require.NotContains(t, entries[0].NeedsCheck, "product")
+			require.NotContains(t, entries[0].NeedsCheck, "unit_conversion")
+			require.NotNil(t, entries[0].UnitPrice)
+			require.InDelta(t, 150.0, *entries[0].UnitPrice, 1e-6)
+			require.NotNil(t, entries[0].Amount)
+		}
+	})
 }

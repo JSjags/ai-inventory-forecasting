@@ -1,5 +1,3 @@
-# syntax=docker/dockerfile:1
-# NOT YET BUILT on the scaffold machine (no Docker available). First job of epic E00: `make up` and fix.
 FROM golang:1.26 AS build
 WORKDIR /src
 COPY go.mod go.sum ./
