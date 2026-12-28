@@ -253,6 +253,11 @@ func (s *Service) List(ctx context.Context, shopID int64, status string, limit i
 	return out, nil
 }
 
+// Discard marks an unconfirmed note as discarded so it leaves the Needs confirmation queue (B24).
+func (s *Service) Discard(ctx context.Context, shopID, noteID int64) error {
+	return s.repo.DiscardTx(ctx, shopID, noteID)
+}
+
 // Confirm validates confirmed entries, commits transactions + stock updates atomically via
 // stock.Apply inside one DB transaction, marks the note confirmed, and evaluates restock
 // recommendations immediately after a sale commit (E08-S4, TC2, TC4, TC7, TR12).

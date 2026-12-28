@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
@@ -150,6 +151,7 @@ func TestFR3_FR4_FR5_TC1_TC2_TC4_TC5_TC6_TC7_TC9_NotesSubmitAndConfirm(t *testin
 		))
 		pr.Get("/api/v1/notes", h.List)
 		pr.Post("/api/v1/notes", h.Submit)
+		pr.Delete("/api/v1/notes/{id}", h.Discard)
 		pr.Post("/api/v1/notes/{id}/confirm", h.Confirm)
 	})
 
@@ -259,6 +261,37 @@ func TestFR3_FR4_FR5_TC1_TC2_TC4_TC5_TC6_TC7_TC9_NotesSubmitAndConfirm(t *testin
 	var extractorAfter string
 	require.NoError(t, sqlDB.QueryRowContext(ctx, `SELECT extractor FROM notes WHERE note_id = $1`, pendingID).Scan(&extractorAfter))
 	require.Equal(t, "manual", extractorAfter)
+
+	// Verify DELETE /api/v1/notes/{id} (OPEN_QUESTIONS B24):
+	// - unauthenticated returns 401, invalid id returns 400
+	// - drafted note can be discarded (204) and re-discarding is idempotent (204)
+	// - confirmed note cannot be discarded (409)
+	// - cross-shop discard returns 404
+	fakeML.failNext.Store(false)
+	discardSub := doNoteReq(t, r, http.MethodPost, "/api/v1/notes", tok, map[string]any{
+		"client_ref": "discard-me-1",
+		"note_type":  "sale",
+		"text":       "I don sell 2 pack Peak milk 6000",
+	})
+	require.Equal(t, http.StatusOK, discardSub.Code, discardSub.Body.String())
+	var discardDraft notes.NoteDraftResponse
+	require.NoError(t, json.Unmarshal(discardSub.Body.Bytes(), &discardDraft))
+	require.Equal(t, "drafted", discardDraft.Status)
+
+	require.Equal(t, http.StatusUnauthorized, doNoteReq(t, r, http.MethodDelete, fmt.Sprintf("/api/v1/notes/%d", discardDraft.NoteID), "", nil).Code)
+	require.Equal(t, http.StatusBadRequest, doNoteReq(t, r, http.MethodDelete, "/api/v1/notes/not-an-id", tok, nil).Code)
+	require.Equal(t, http.StatusNoContent, doNoteReq(t, r, http.MethodDelete, fmt.Sprintf("/api/v1/notes/%d", discardDraft.NoteID), tok, nil).Code)
+	require.Equal(t, http.StatusNoContent, doNoteReq(t, r, http.MethodDelete, fmt.Sprintf("/api/v1/notes/%d", discardDraft.NoteID), tok, nil).Code)
+
+	var discardedStatus string
+	require.NoError(t, sqlDB.QueryRowContext(ctx, `SELECT status FROM notes WHERE note_id = $1`, discardDraft.NoteID).Scan(&discardedStatus))
+	require.Equal(t, "discarded", discardedStatus)
+
+	require.Equal(t, http.StatusConflict, doNoteReq(t, r, http.MethodDelete, fmt.Sprintf("/api/v1/notes/%d", pendingID), tok, nil).Code)
+
+	otherTok, err := auth.SignAccessToken(secret, userID+1, shopID+999, today, 15*time.Minute)
+	require.NoError(t, err)
+	require.Equal(t, http.StatusNotFound, doNoteReq(t, r, http.MethodDelete, fmt.Sprintf("/api/v1/notes/%d", discardDraft.NoteID), otherTok, nil).Code)
 
 	// Verify stock_consistency.sql returns ZERO rows!
 	root, err := os.OpenRoot(repoRoot)

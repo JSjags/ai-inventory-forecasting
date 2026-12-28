@@ -420,6 +420,13 @@ export function createApiClient(options: ApiClientOptions = {}) {
       });
     },
 
+    discardNote(id: number): Promise<void> {
+      return request<void>({
+        method: "DELETE",
+        path: `/api/v1/notes/${String(id)}`,
+      });
+    },
+
     createStockAdjustment(body: StockAdjustmentCreate): Promise<Product> {
       return request<Product>({
         method: "POST",

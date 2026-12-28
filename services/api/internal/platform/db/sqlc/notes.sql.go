@@ -11,6 +11,38 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const discardNoteForShop = `-- name: DiscardNoteForShop :one
+UPDATE notes
+SET status = 'discarded'
+WHERE shop_id = $1
+  AND note_id = $2
+RETURNING
+    note_id, shop_id, raw_text, note_type, extractor, extracted_json, status, client_ref, created_at, confirmed_at
+`
+
+type DiscardNoteForShopParams struct {
+	ShopID int64 `json:"shop_id"`
+	NoteID int64 `json:"note_id"`
+}
+
+func (q *Queries) DiscardNoteForShop(ctx context.Context, arg DiscardNoteForShopParams) (Note, error) {
+	row := q.db.QueryRow(ctx, discardNoteForShop, arg.ShopID, arg.NoteID)
+	var i Note
+	err := row.Scan(
+		&i.NoteID,
+		&i.ShopID,
+		&i.RawText,
+		&i.NoteType,
+		&i.Extractor,
+		&i.ExtractedJson,
+		&i.Status,
+		&i.ClientRef,
+		&i.CreatedAt,
+		&i.ConfirmedAt,
+	)
+	return i, err
+}
+
 const getNoteByClientRef = `-- name: GetNoteByClientRef :one
 
 SELECT

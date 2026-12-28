@@ -107,6 +107,7 @@ func newRouter(deps routerDeps) http.Handler {
 				if deps.notesHandler != nil {
 					pr.Get("/notes", deps.notesHandler.List)
 					pr.Post("/notes", deps.notesHandler.Submit)
+					pr.Delete("/notes/{id}", deps.notesHandler.Discard)
 					pr.Post("/notes/{id}/confirm", deps.notesHandler.Confirm)
 				}
 				if deps.dashboardHandler != nil {

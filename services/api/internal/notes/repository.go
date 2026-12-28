@@ -123,3 +123,32 @@ func (r *Repository) ConfirmTx(
 		return fn(txCtx, tx, q, note)
 	})
 }
+
+// DiscardTx marks an unconfirmed (pending or drafted) note as discarded inside a single DB
+// transaction (OPEN_QUESTIONS B24). Rejects missing/cross-shop notes with 404 and confirmed
+// notes with 409 so the append-only transaction ledger is never broken.
+func (r *Repository) DiscardTx(ctx context.Context, shopID, noteID int64) error {
+	return r.store.WithTx(ctx, shopID, func(txCtx context.Context, _ pgx.Tx, q *sqlc.Queries, sid int64) error {
+		note, err := q.LockNoteForUpdate(txCtx, sqlc.LockNoteForUpdateParams{
+			ShopID: sid,
+			NoteID: noteID,
+		})
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return httpx.NotFound("note_not_found", "Note not found.")
+			}
+			return err
+		}
+		if note.Status == "confirmed" {
+			return httpx.Conflict("note_already_confirmed", "Confirmed notes cannot be deleted because their transactions are already recorded.")
+		}
+		if note.Status == "discarded" {
+			return nil
+		}
+		_, err = q.DiscardNoteForShop(txCtx, sqlc.DiscardNoteForShopParams{
+			ShopID: sid,
+			NoteID: noteID,
+		})
+		return err
+	})
+}

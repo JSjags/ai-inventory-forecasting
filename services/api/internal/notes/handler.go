@@ -90,3 +90,23 @@ func (h *Handler) Confirm(w http.ResponseWriter, r *http.Request) {
 	}
 	httpx.WriteJSON(w, http.StatusOK, res)
 }
+
+// Discard handles DELETE /api/v1/notes/{id}.
+func (h *Handler) Discard(w http.ResponseWriter, r *http.Request) {
+	shopID, ok := httpx.ShopIDFromContext(r.Context())
+	if !ok {
+		httpx.WriteError(w, h.logger, httpx.Unauthorized("missing_token", "Authentication required."))
+		return
+	}
+	idStr := chi.URLParam(r, "id")
+	noteID, err := strconv.ParseInt(idStr, 10, 64)
+	if err != nil || noteID <= 0 {
+		httpx.WriteError(w, h.logger, httpx.BadRequest("invalid_id", "Note id must be a positive integer.", nil))
+		return
+	}
+	if err := h.svc.Discard(r.Context(), shopID, noteID); err != nil {
+		httpx.WriteError(w, h.logger, err)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}

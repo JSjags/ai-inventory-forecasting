@@ -17,6 +17,7 @@ type Querier interface {
 	CreateShop(ctx context.Context, arg CreateShopParams) (Shop, error)
 	// Auth, refresh tokens, login lockout, and shop settings queries (epic E02, FR1, NFR4, TR5).
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	DiscardNoteForShop(ctx context.Context, arg DiscardNoteForShopParams) (Note, error)
 	FindShopByUserID(ctx context.Context, userID int64) (Shop, error)
 	FindUserAndShopByIdentifier(ctx context.Context, lower string) (FindUserAndShopByIdentifierRow, error)
 	// Notes API queries (epic E08-S2 & E08-S4, FR3, FR4, FR5, TR2, TC1-TC9, SECURITY.md S5).

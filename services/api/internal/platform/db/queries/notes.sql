@@ -58,6 +58,14 @@ WHERE shop_id = $1
 RETURNING
     note_id, shop_id, raw_text, note_type, extractor, extracted_json, status, client_ref, created_at, confirmed_at;
 
+-- name: DiscardNoteForShop :one
+UPDATE notes
+SET status = 'discarded'
+WHERE shop_id = $1
+  AND note_id = $2
+RETURNING
+    note_id, shop_id, raw_text, note_type, extractor, extracted_json, status, client_ref, created_at, confirmed_at;
+
 -- name: ListNotesForShop :many
 SELECT
     note_id, shop_id, raw_text, note_type, extractor, extracted_json, status, client_ref, created_at, confirmed_at

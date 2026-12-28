@@ -153,6 +153,19 @@ paths:
         '400': {$ref: '#/components/responses/BadRequest'}
         '422': {$ref: '#/components/responses/Unprocessable'}
         '503': {$ref: '#/components/responses/ServiceUnavailable'}
+  /api/v1/notes/{id}:
+    delete:
+      tags: [notes]
+      operationId: discardNote
+      x-derived: true
+      summary: Discard an unconfirmed (pending or drafted) note so it is removed from the Needs confirmation queue (OPEN_QUESTIONS B24)
+      parameters: [{$ref: '#/components/parameters/Id'}]
+      responses:
+        '204': {description: Note discarded (idempotent if already discarded)}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/notes/{id}/confirm:
     post:
       tags: [notes]

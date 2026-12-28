@@ -158,4 +158,30 @@ test.describe('Modal vertical scrolling (NFR7 mobile & desktop)', () => {
     expect(body).not.toContain('revision:"0.1.0"');
     expect(body).toContain('url:"/products"');
   });
+
+  test('Needs confirmation drafts can be deleted from the notes queue (B24)', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/login');
+    await page.locator('#login-identifier').fill(email);
+    await page.locator('#login-password').fill(password);
+    await page.getByRole('button', { name: /sign in/i }).click();
+    await page.waitForURL((url) => url.pathname === '/', { timeout: 15_000 });
+
+    await page.locator('nav a[href="/notes"]').locator('visible=true').first().click();
+    await page.waitForURL((url) => url.pathname === '/notes', { timeout: 10_000 });
+
+    const draftText = `I don sell 2 pack Peak milk discard ${runId}`;
+    await page.locator('#note-text').fill(draftText);
+    await page.getByRole('button', { name: /extract/i }).click();
+    await expect(page.locator('.confirm-panel')).toBeVisible();
+
+    const queueItem = page.locator('.queue-item', { hasText: draftText });
+    await expect(queueItem).toBeVisible();
+    await queueItem.getByRole('button', { name: /delete/i }).click();
+
+    await expect(queueItem).toBeHidden();
+    await expect(page.locator('.confirm-panel')).toBeHidden();
+  });
 });

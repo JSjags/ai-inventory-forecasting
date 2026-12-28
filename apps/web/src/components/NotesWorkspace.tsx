@@ -108,6 +108,7 @@ export function NotesWorkspace() {
   const [adjustingProduct, setAdjustingProduct] = useState<Product | null>(
     null,
   );
+  const [deletingKey, setDeletingKey] = useState<string | null>(null);
 
   const productsQuery = useQuery({
     queryKey: ["products"],
@@ -407,6 +408,31 @@ export function NotesWorkspace() {
       entries: item.entries,
       mode: item.status === "pending" ? "manual" : "confirm",
     });
+  }
+
+  async function handleDeleteNeedsConfirmationItem(
+    item: NeedsConfirmationItem,
+  ) {
+    setComposerError(null);
+    setDeletingKey(item.key);
+    try {
+      if (item.noteId !== null) {
+        await apiClient.discardNote(item.noteId);
+      }
+      await outbox.discardOutboxNote(item.clientRef);
+      if (
+        activeReview !== null &&
+        ((item.noteId !== null && activeReview.noteId === item.noteId) ||
+          activeReview.clientRef === item.clientRef)
+      ) {
+        setActiveReview(null);
+      }
+      await queryClient.invalidateQueries({ queryKey: ["notes"] });
+    } catch (error) {
+      setComposerError(formatApiError(error));
+    } finally {
+      setDeletingKey(null);
+    }
   }
 
   async function handleOpenFailedManualEntry(record: OutboxNoteRecord) {
@@ -919,21 +945,39 @@ export function NotesWorkspace() {
                         : `${String(item.entries.length)} ${item.entries.length === 1 ? "item" : "items"} extracted`}
                     </span>
 
-                    <button
-                      type="button"
-                      className={
-                        isOpen
-                          ? "btn btn--secondary btn--compact"
-                          : "btn btn--primary btn--compact"
-                      }
-                      onClick={() => handleOpenNeedsConfirmationItem(item)}
-                    >
-                      {isOpen
-                        ? "Open above"
-                        : item.status === "pending"
-                          ? "Enter manually"
-                          : "Review & confirm"}
-                    </button>
+                    <div className="btn-row">
+                      <button
+                        type="button"
+                        className="btn btn--danger btn--compact"
+                        onClick={() =>
+                          void handleDeleteNeedsConfirmationItem(item)
+                        }
+                        disabled={
+                          deletingKey !== null ||
+                          (item.noteId !== null && !isOnline)
+                        }
+                        aria-label={`Delete note ${item.text}`}
+                      >
+                        {deletingKey === item.key ? "Deleting..." : "Delete"}
+                      </button>
+
+                      <button
+                        type="button"
+                        className={
+                          isOpen
+                            ? "btn btn--secondary btn--compact"
+                            : "btn btn--primary btn--compact"
+                        }
+                        onClick={() => handleOpenNeedsConfirmationItem(item)}
+                        disabled={deletingKey === item.key}
+                      >
+                        {isOpen
+                          ? "Open above"
+                          : item.status === "pending"
+                            ? "Enter manually"
+                            : "Review & confirm"}
+                      </button>
+                    </div>
                   </div>
                 </li>
               );
