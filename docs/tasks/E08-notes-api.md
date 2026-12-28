@@ -15,8 +15,8 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the Go API, I want a resilient client for the ML service.*
 
-- [ ] `internal/platform/mlclient`: base URL and key from env, `/extract` 5 s timeout (A10), one retry after a short wait, typed errors
-- [ ] A fake ML server (`httptest`) used in tests, plus `ML_MODE=mock` for the Compose stack so the web team never waits for the model
+- [x] `internal/platform/mlclient`: base URL and key from env, `/extract` 5 s timeout (A10), one retry after a short wait, typed errors
+- [x] A fake ML server (`httptest`) used in tests, plus `ML_MODE=mock` for the Compose stack so the web team never waits for the model
 
 ## E08-S2 Submit a note
 

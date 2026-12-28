@@ -17,8 +17,10 @@ type Config struct {
 	DatabaseURL    string
 	JWTSecret      string
 	InternalAPIKey string
-	MLBaseURL      string
-	AllowedOrigins []string
+	MLBaseURL           string
+	MLMode              string  // "http" (default) or "mock" for Compose/dev before E07 weights
+	FuzzyMatchThreshold float64 // default 0.72 (E08-S3)
+	AllowedOrigins      []string
 
 	BcryptCost              int           // A4: default 12
 	AccessTokenTTL          time.Duration // A5: default 15m
@@ -66,6 +68,10 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, err
 	}
+	fuzzyThreshold, err := envFloat("FUZZY_MATCH_THRESHOLD", 0.72)
+	if err != nil {
+		return Config{}, err
+	}
 
 	originsRaw := envStr("ALLOWED_ORIGINS", "http://localhost:3000")
 	origins := make([]string, 0, 2)
@@ -81,8 +87,10 @@ func Load() (Config, error) {
 		DatabaseURL:        envStr("DATABASE_URL", ""),
 		JWTSecret:          envStr("JWT_SECRET", ""),
 		InternalAPIKey:     envStr("INTERNAL_API_KEY", ""),
-		MLBaseURL:          envStr("ML_BASE_URL", "http://localhost:8000"),
-		AllowedOrigins:     origins,
+		MLBaseURL:           envStr("ML_BASE_URL", "http://localhost:8000"),
+		MLMode:              strings.ToLower(envStr("ML_MODE", "http")),
+		FuzzyMatchThreshold: fuzzyThreshold,
+		AllowedOrigins:      origins,
 		BcryptCost:         bcryptCost,
 		AccessTokenTTL:     time.Duration(accessMins) * time.Minute,
 		RefreshTokenTTL:    time.Duration(refreshDays) * 24 * time.Hour,
@@ -111,6 +119,18 @@ func envInt(key string, fallback int) (int, error) {
 	v, err := strconv.Atoi(raw)
 	if err != nil {
 		return 0, fmt.Errorf("config: invalid integer %s=%q: %w", key, raw, err)
+	}
+	return v, nil
+}
+
+func envFloat(key string, fallback float64) (float64, error) {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return fallback, nil
+	}
+	v, err := strconv.ParseFloat(raw, 64)
+	if err != nil {
+		return 0, fmt.Errorf("config: invalid float %s=%q: %w", key, raw, err)
 	}
 	return v, nil
 }
