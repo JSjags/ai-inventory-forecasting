@@ -33,8 +33,8 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I want to correct stock after a physical count, so that forecasts and advice use the truth.*
 
-- [ ] `POST /stock-adjustments` records previous and counted quantity and sets stock; `GET /transactions` with `limit` and `before`
-- [ ] `make db-check` still returns zero rows after adjustments
+- [x] `POST /stock-adjustments` records previous and counted quantity and sets stock; `GET /transactions` with `limit` and `before`
+- [x] `make db-check` still returns zero rows after adjustments
 
 ## Docs to update when this epic changes anything
 

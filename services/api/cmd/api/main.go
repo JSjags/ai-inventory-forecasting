@@ -19,6 +19,7 @@ import (
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/config"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/products"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/stock"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
@@ -30,6 +31,7 @@ type routerDeps struct {
 	logger          *slog.Logger
 	authHandler     *auth.Handler
 	productsHandler *products.Handler
+	stockHandler    *stock.Handler
 }
 
 func newRouter(deps routerDeps) http.Handler {
@@ -85,6 +87,10 @@ func newRouter(deps routerDeps) http.Handler {
 					pr.Post("/products", deps.productsHandler.Create)
 					pr.Patch("/products/{id}", deps.productsHandler.Update)
 				}
+				if deps.stockHandler != nil {
+					pr.Post("/stock-adjustments", deps.stockHandler.CreateAdjustment)
+					pr.Get("/transactions", deps.stockHandler.ListTransactions)
+				}
 			})
 		})
 	}
@@ -133,6 +139,7 @@ func main() {
 
 	var authHandler *auth.Handler
 	var productsHandler *products.Handler
+	var stockHandler *stock.Handler
 	if cfg.DatabaseURL != "" {
 		poolCtx, poolCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		pool, poolErr := db.NewPool(poolCtx, cfg.DatabaseURL)
@@ -148,12 +155,14 @@ func main() {
 		authHandler = auth.NewHandler(authSvc, logger)
 		productsSvc := products.NewService(products.NewRepository(store))
 		productsHandler = products.NewHandler(productsSvc, logger)
+		stockSvc := stock.NewService(stock.NewRepository(store))
+		stockHandler = stock.NewHandler(stockSvc, logger)
 	}
 
 	addr := ":" + cfg.APIPort
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler}),
+		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler, stockHandler: stockHandler}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

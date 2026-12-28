@@ -42,3 +42,27 @@ RETURNING
     product_id, shop_id, name, aliases, unit, purchase_unit, unit_conversions,
     cost_price, selling_price, opening_stock, stock_on_hand, lead_time_days,
     expected_weekly_sales, created_at, archived_at;
+
+-- name: InsertStockAdjustment :one
+INSERT INTO stock_adjustments (
+    shop_id,
+    product_id,
+    previous_quantity,
+    counted_quantity,
+    reason
+)
+VALUES (
+    $1, $2, $3, $4, $5
+)
+RETURNING
+    adjustment_id, shop_id, product_id, previous_quantity, counted_quantity, reason, created_at;
+
+-- name: ListTransactionsForShop :many
+SELECT
+    transaction_id, shop_id, product_id, note_id, type, quantity, unit,
+    quantity_base, unit_price, amount, transaction_date, created_at
+FROM transactions
+WHERE shop_id = sqlc.arg(shop_id)
+  AND (sqlc.narg(before_date)::date IS NULL OR transaction_date < sqlc.narg(before_date)::date)
+ORDER BY transaction_date DESC, transaction_id DESC
+LIMIT sqlc.arg(page_limit);

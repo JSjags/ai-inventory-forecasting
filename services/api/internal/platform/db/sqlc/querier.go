@@ -24,9 +24,11 @@ type Querier interface {
 	GetShopByID(ctx context.Context, shopID int64) (Shop, error)
 	InsertLoginAttempt(ctx context.Context, arg InsertLoginAttemptParams) error
 	InsertRefreshToken(ctx context.Context, arg InsertRefreshTokenParams) error
+	InsertStockAdjustment(ctx context.Context, arg InsertStockAdjustmentParams) (StockAdjustment, error)
 	InsertTransaction(ctx context.Context, arg InsertTransactionParams) (Transaction, error)
 	ListProductsByShop(ctx context.Context, shopID int64) ([]Product, error)
 	ListRecentFailedLoginAttempts(ctx context.Context, arg ListRecentFailedLoginAttemptsParams) ([]ListRecentFailedLoginAttemptsRow, error)
+	ListTransactionsForShop(ctx context.Context, arg ListTransactionsForShopParams) ([]Transaction, error)
 	// Stock ledger queries (epic E03-S2 & E03-S3, FR6, TR1, TR11, SECURITY.md S5).
 	// Every query filters by shop_id from the authenticated JWT.
 	// Locks product rows in ascending product_id order inside WithTx to prevent deadlocks (DATA_MODEL invariant 3).

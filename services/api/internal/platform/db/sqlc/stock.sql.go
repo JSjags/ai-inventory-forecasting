@@ -11,6 +11,50 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const insertStockAdjustment = `-- name: InsertStockAdjustment :one
+INSERT INTO stock_adjustments (
+    shop_id,
+    product_id,
+    previous_quantity,
+    counted_quantity,
+    reason
+)
+VALUES (
+    $1, $2, $3, $4, $5
+)
+RETURNING
+    adjustment_id, shop_id, product_id, previous_quantity, counted_quantity, reason, created_at
+`
+
+type InsertStockAdjustmentParams struct {
+	ShopID           int64          `json:"shop_id"`
+	ProductID        int64          `json:"product_id"`
+	PreviousQuantity pgtype.Numeric `json:"previous_quantity"`
+	CountedQuantity  pgtype.Numeric `json:"counted_quantity"`
+	Reason           pgtype.Text    `json:"reason"`
+}
+
+func (q *Queries) InsertStockAdjustment(ctx context.Context, arg InsertStockAdjustmentParams) (StockAdjustment, error) {
+	row := q.db.QueryRow(ctx, insertStockAdjustment,
+		arg.ShopID,
+		arg.ProductID,
+		arg.PreviousQuantity,
+		arg.CountedQuantity,
+		arg.Reason,
+	)
+	var i StockAdjustment
+	err := row.Scan(
+		&i.AdjustmentID,
+		&i.ShopID,
+		&i.ProductID,
+		&i.PreviousQuantity,
+		&i.CountedQuantity,
+		&i.Reason,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const insertTransaction = `-- name: InsertTransaction :one
 INSERT INTO transactions (
     shop_id,
@@ -74,6 +118,56 @@ func (q *Queries) InsertTransaction(ctx context.Context, arg InsertTransactionPa
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const listTransactionsForShop = `-- name: ListTransactionsForShop :many
+SELECT
+    transaction_id, shop_id, product_id, note_id, type, quantity, unit,
+    quantity_base, unit_price, amount, transaction_date, created_at
+FROM transactions
+WHERE shop_id = $1
+  AND ($2::date IS NULL OR transaction_date < $2::date)
+ORDER BY transaction_date DESC, transaction_id DESC
+LIMIT $3
+`
+
+type ListTransactionsForShopParams struct {
+	ShopID     int64       `json:"shop_id"`
+	BeforeDate pgtype.Date `json:"before_date"`
+	PageLimit  int32       `json:"page_limit"`
+}
+
+func (q *Queries) ListTransactionsForShop(ctx context.Context, arg ListTransactionsForShopParams) ([]Transaction, error) {
+	rows, err := q.db.Query(ctx, listTransactionsForShop, arg.ShopID, arg.BeforeDate, arg.PageLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Transaction{}
+	for rows.Next() {
+		var i Transaction
+		if err := rows.Scan(
+			&i.TransactionID,
+			&i.ShopID,
+			&i.ProductID,
+			&i.NoteID,
+			&i.Type,
+			&i.Quantity,
+			&i.Unit,
+			&i.QuantityBase,
+			&i.UnitPrice,
+			&i.Amount,
+			&i.TransactionDate,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const lockProductsDetailedForUpdate = `-- name: LockProductsDetailedForUpdate :many
