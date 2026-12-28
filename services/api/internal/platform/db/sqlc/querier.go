@@ -19,6 +19,10 @@ type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	FindShopByUserID(ctx context.Context, userID int64) (Shop, error)
 	FindUserAndShopByIdentifier(ctx context.Context, lower string) (FindUserAndShopByIdentifierRow, error)
+	// Notes API queries (epic E08-S2 & E08-S4, FR3, FR4, FR5, TR2, TC1-TC9, SECURITY.md S5).
+	// Every query filters by shop_id from the authenticated JWT.
+	GetNoteByClientRef(ctx context.Context, arg GetNoteByClientRefParams) (Note, error)
+	GetNoteByIDForShop(ctx context.Context, arg GetNoteByIDForShopParams) (Note, error)
 	GetOnOrderQuantityForProduct(ctx context.Context, arg GetOnOrderQuantityForProductParams) (pgtype.Numeric, error)
 	GetProductByIDForShop(ctx context.Context, arg GetProductByIDForShopParams) (Product, error)
 	// Restock recommendation queries (epic E10-S2, FR8, FR10, TR8, TR12, SECURITY.md S5).
@@ -29,11 +33,13 @@ type Querier interface {
 	// Every query on a tenant table requires shop_id from the authenticated JWT.
 	GetShopByID(ctx context.Context, shopID int64) (Shop, error)
 	InsertLoginAttempt(ctx context.Context, arg InsertLoginAttemptParams) error
+	InsertPendingNote(ctx context.Context, arg InsertPendingNoteParams) (Note, error)
 	InsertRefreshToken(ctx context.Context, arg InsertRefreshTokenParams) error
 	InsertStockAdjustment(ctx context.Context, arg InsertStockAdjustmentParams) (StockAdjustment, error)
 	InsertTransaction(ctx context.Context, arg InsertTransactionParams) (Transaction, error)
 	ListDailySalesForProduct(ctx context.Context, arg ListDailySalesForProductParams) ([]ListDailySalesForProductRow, error)
 	ListLatestForecastsForProduct(ctx context.Context, arg ListLatestForecastsForProductParams) ([]ListLatestForecastsForProductRow, error)
+	ListNotesForShop(ctx context.Context, arg ListNotesForShopParams) ([]Note, error)
 	// Computes actual - predicted for one-day-ahead forecasts (target_date = made_on + 1) over recent days.
 	ListOneDayAheadForecastErrorsForProduct(ctx context.Context, arg ListOneDayAheadForecastErrorsForProductParams) ([]ListOneDayAheadForecastErrorsForProductRow, error)
 	ListOpenRecommendationsForShop(ctx context.Context, shopID int64) ([]ListOpenRecommendationsForShopRow, error)
@@ -41,15 +47,18 @@ type Querier interface {
 	ListRecentActualLeadDaysForProduct(ctx context.Context, arg ListRecentActualLeadDaysForProductParams) ([]pgtype.Int4, error)
 	ListRecentFailedLoginAttempts(ctx context.Context, arg ListRecentFailedLoginAttemptsParams) ([]ListRecentFailedLoginAttemptsRow, error)
 	ListTransactionsForShop(ctx context.Context, arg ListTransactionsForShopParams) ([]Transaction, error)
+	LockNoteForUpdate(ctx context.Context, arg LockNoteForUpdateParams) (Note, error)
 	// Stock ledger queries (epic E03-S2 & E03-S3, FR6, TR1, TR11, SECURITY.md S5).
 	// Every query filters by shop_id from the authenticated JWT.
 	// Locks product rows in ascending product_id order inside WithTx to prevent deadlocks (DATA_MODEL invariant 3).
 	LockProductsDetailedForUpdate(ctx context.Context, arg LockProductsDetailedForUpdateParams) ([]LockProductsDetailedForUpdateRow, error)
 	// Locks product rows in ascending product_id order inside WithTx to prevent deadlocks (DATA_MODEL invariant 3).
 	LockProductsForUpdate(ctx context.Context, arg LockProductsForUpdateParams) ([]LockProductsForUpdateRow, error)
+	MarkNoteConfirmedForShop(ctx context.Context, arg MarkNoteConfirmedForShopParams) (Note, error)
 	RevokeAllUserRefreshTokens(ctx context.Context, arg RevokeAllUserRefreshTokensParams) error
 	RevokeRefreshTokenByHash(ctx context.Context, arg RevokeRefreshTokenByHashParams) error
 	RevokeRefreshTokenByID(ctx context.Context, arg RevokeRefreshTokenByIDParams) error
+	UpdateNoteDraftForShop(ctx context.Context, arg UpdateNoteDraftForShopParams) (Note, error)
 	UpdateProductForShop(ctx context.Context, arg UpdateProductForShopParams) (Product, error)
 	UpdateProductStockOnHand(ctx context.Context, arg UpdateProductStockOnHandParams) (Product, error)
 	UpdateRecommendationStatusForShop(ctx context.Context, arg UpdateRecommendationStatusForShopParams) (UpdateRecommendationStatusForShopRow, error)

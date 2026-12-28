@@ -15,6 +15,7 @@ import (
 
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/auth"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/httpx"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/notes"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/products"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/restock"
@@ -36,6 +37,7 @@ func TestNFR4_TenantRepositoryMethodsRequireShopID(t *testing.T) {
 		(*products.Repository)(nil),
 		(*stock.Repository)(nil),
 		(*restock.Repository)(nil),
+		(*notes.Repository)(nil),
 	}
 
 	for _, repo := range repos {

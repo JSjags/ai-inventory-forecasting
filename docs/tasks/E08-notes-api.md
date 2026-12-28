@@ -22,9 +22,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I want to type a note and see a draft.*
 
-- [ ] `POST /notes` validates body (non-empty, max 1,000 chars, valid type), saves `pending`, calls `/extract`, returns draft (TC1, TC5)
-- [ ] Idempotent on `client_ref`: repeat returns original result and creates no second note (TC6)
-- [ ] ML failure after retry returns 503 with the note left `pending` (TC9)
+- [x] `POST /notes` validates body (non-empty, max 1,000 chars, valid type), saves `pending`, calls `/extract`, returns draft (TC1, TC5)
+- [x] Idempotent on `client_ref`: repeat returns original result and creates no second note (TC6)
+- [x] ML failure after retry returns 503 with the note left `pending` (TC9)
 
 ## E08-S3 Span conversion and matching
 
@@ -38,10 +38,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I confirm the draft and my stock updates.*
 
-- [ ] `POST /notes/{id}/confirm` writes transactions + stock in one DB transaction through `stock.Apply` (E03); note becomes `confirmed`
-- [ ] Cannot confirm without product, quantity and unit (TC4); only corrected entries are saved (TC2)
-- [ ] Insufficient stock returns 422 with the details the PWA needs to offer a purchase or adjustment (TC7)
-- [ ] After commit, evaluate stock position against the stored reorder point and create a recommendation immediately if at or below (E10 hook)
+- [x] `POST /notes/{id}/confirm` writes transactions + stock in one DB transaction through `stock.Apply` (E03); note becomes `confirmed`
+- [x] Cannot confirm without product, quantity and unit (TC4); only corrected entries are saved (TC2)
+- [x] Insufficient stock returns 422 with the details the PWA needs to offer a purchase or adjustment (TC7)
+- [x] After commit, evaluate stock position against the stored reorder point and create a recommendation immediately if at or below (E10 hook)
 
 ## Docs to update when this epic changes anything
 

@@ -16,8 +16,10 @@ import (
 
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/auth"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/httpx"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/notes"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/config"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/mlclient"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/products"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/restock"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/stock"
@@ -34,6 +36,7 @@ type routerDeps struct {
 	productsHandler *products.Handler
 	stockHandler    *stock.Handler
 	restockHandler  *restock.Handler
+	notesHandler    *notes.Handler
 }
 
 func newRouter(deps routerDeps) http.Handler {
@@ -96,6 +99,11 @@ func newRouter(deps routerDeps) http.Handler {
 				if deps.restockHandler != nil {
 					pr.Patch("/recommendations/{id}", deps.restockHandler.Update)
 				}
+				if deps.notesHandler != nil {
+					pr.Get("/notes", deps.notesHandler.List)
+					pr.Post("/notes", deps.notesHandler.Submit)
+					pr.Post("/notes/{id}/confirm", deps.notesHandler.Confirm)
+				}
 			})
 		})
 	}
@@ -146,6 +154,7 @@ func main() {
 	var productsHandler *products.Handler
 	var stockHandler *stock.Handler
 	var restockHandler *restock.Handler
+	var notesHandler *notes.Handler
 	if cfg.DatabaseURL != "" {
 		poolCtx, poolCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		pool, poolErr := db.NewPool(poolCtx, cfg.DatabaseURL)
@@ -157,6 +166,18 @@ func main() {
 		defer pool.Close()
 
 		store := db.NewStore(pool)
+		var mlClient mlclient.Client
+		if cfg.MLMode == "mock" {
+			mlClient = mlclient.NewMockClient()
+		} else {
+			mlClient = mlclient.NewHTTPClient(mlclient.Options{
+				BaseURL:         cfg.MLBaseURL,
+				InternalAPIKey:  cfg.InternalAPIKey,
+				ExtractTimeout:  cfg.MLExtractTimeout,
+				ForecastTimeout: cfg.MLForecastTimeout,
+			})
+		}
+
 		authSvc := auth.NewService(store, cfg)
 		authHandler = auth.NewHandler(authSvc, logger)
 		productsSvc := products.NewService(products.NewRepository(store))
@@ -165,12 +186,14 @@ func main() {
 		stockHandler = stock.NewHandler(stockSvc, logger)
 		restockSvc := restock.NewService(restock.NewRepository(store))
 		restockHandler = restock.NewHandler(restockSvc, logger)
+		notesSvc := notes.NewService(notes.NewRepository(store), mlClient, restockSvc, cfg.FuzzyMatchThreshold, logger)
+		notesHandler = notes.NewHandler(notesSvc, logger)
 	}
 
 	addr := ":" + cfg.APIPort
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler, stockHandler: stockHandler, restockHandler: restockHandler}),
+		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler, stockHandler: stockHandler, restockHandler: restockHandler, notesHandler: notesHandler}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

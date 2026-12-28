@@ -126,6 +126,17 @@ paths:
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
   /api/v1/notes:
+    get:
+      tags: [notes]
+      operationId: listNotes
+      x-derived: true
+      summary: List recent notes for the shop (used by the PWA Needs confirmation queue on reload, OPEN_QUESTIONS B19)
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [pending, drafted, confirmed]}}
+        - {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 100, default: 50}}
+      responses:
+        '200': {description: Notes with their latest draft entries, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/NoteSummary'}}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
     post:
       tags: [notes]
       operationId: submitNote
@@ -154,6 +165,7 @@ paths:
       responses:
         '200': {description: New stock levels and any new restock recommendation, content: {application/json: {schema: {$ref: '#/components/schemas/ConfirmResult'}}}}
         '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
         '422': {$ref: '#/components/responses/Unprocessable'}
   /api/v1/stock-adjustments:
     post:
@@ -337,24 +349,34 @@ components:
         note_id: {type: integer, format: int64, example: 812}
         status: {type: string, enum: [pending, drafted, confirmed]}
         entries: {type: array, items: {$ref: '#/components/schemas/DraftEntry'}}
+    NoteSummary:
+      type: object
+      x-derived: true
+      required: [note_id, client_ref, note_type, text, status, created_at, entries]
+      properties:
+        note_id: {type: integer, format: int64}
+        client_ref: {type: string}
+        note_type: {type: string, enum: [sale, purchase, expense]}
+        text: {type: string}
+        status: {type: string, enum: [pending, drafted, confirmed]}
+        created_at: {type: string, format: date-time}
+        entries: {type: array, items: {$ref: '#/components/schemas/DraftEntry'}}
     NoteConfirm:
       type: object
       required: [entries]
+      description: Sale and purchase entries require product_id, quantity and unit; expense entries require amount (OPEN_QUESTIONS B17).
       properties:
         entries:
           type: array
           minItems: 1
-          items:
-            allOf:
-              - $ref: '#/components/schemas/DraftEntry'
-              - type: object
-                required: [quantity, unit]
+          items: {$ref: '#/components/schemas/DraftEntry'}
     ConfirmResult:
       type: object
       properties:
         stock: {type: array, items: {type: object, properties: {product_id: {type: integer, format: int64}, stock_on_hand: {type: number}}}}
         # `recommendation` is omitted when no new recommendation was created
         recommendation: {$ref: '#/components/schemas/Recommendation'}
+        recommendations: {type: array, items: {$ref: '#/components/schemas/Recommendation'}, x-derived: true}
     StockAdjustmentCreate:
       type: object
       required: [product_id, counted_quantity]
