@@ -25,6 +25,12 @@ declare global {
 
 declare const self: WorkerGlobalScope & {
   addEventListener: typeof globalThis.addEventListener;
+  clients?: {
+    matchAll(options?: {
+      type?: "window" | "worker" | "sharedworker" | "all";
+      includeUncontrolled?: boolean;
+    }): Promise<Array<{ postMessage(message: unknown): void }>>;
+  };
 };
 
 /**
@@ -105,3 +111,29 @@ const serwist = new Serwist({
 });
 
 serwist.addEventListeners();
+
+// Background Sync listener (E11-S4, ARCHITECTURE.md §8):
+// Because JWT access tokens live strictly in memory (SECURITY.md S14), the service
+// worker delegates the actual authenticated POST /api/v1/notes flush back to open
+// window clients when Background Sync fires.
+self.addEventListener("sync", (event) => {
+  const syncEvent = event as Event & {
+    tag?: string;
+    waitUntil?: (promise: Promise<unknown>) => void;
+  };
+  if (syncEvent.tag !== "flush-notes-outbox" || !self.clients) {
+    return;
+  }
+
+  const notifyClients = self.clients
+    .matchAll({ type: "window", includeUncontrolled: true })
+    .then((windowClients) => {
+      for (const client of windowClients) {
+        client.postMessage({ type: "FLUSH_OUTBOX" });
+      }
+    });
+
+  if (typeof syncEvent.waitUntil === "function") {
+    syncEvent.waitUntil(notifyClients);
+  }
+});

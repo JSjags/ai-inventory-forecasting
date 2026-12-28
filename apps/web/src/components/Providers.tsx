@@ -3,6 +3,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { AuthProvider } from "./AuthProvider";
+import { OutboxProvider } from "./OutboxProvider";
 import { SwProvider } from "./SwProvider";
 import { ThemeProvider } from "./ThemeProvider";
 
@@ -29,7 +30,9 @@ export function Providers({ children }: { children: ReactNode }) {
     <SwProvider>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <AuthProvider>
+            <OutboxProvider>{children}</OutboxProvider>
+          </AuthProvider>
         </ThemeProvider>
       </QueryClientProvider>
     </SwProvider>

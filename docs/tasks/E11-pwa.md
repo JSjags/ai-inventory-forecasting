@@ -30,19 +30,19 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I type a note in my own words, check the draft and save.*
 
-- [ ] Note type selector (Sale, Purchase, Expense) and free-text box; a few steps, no training needed (NFR1)
-- [ ] Confirmation screen shows product, quantity, unit, unit price, amount; fields editable; items needing a check highlighted; unknown item prompts choose or add; unknown unit prompts to define a conversion
-- [ ] Insufficient stock prompt offers 'record the missing purchase' or 'adjust stock' (TC7)
-- [ ] If the API returns 503 the manual entry form opens with the note text shown (TC9)
+- [x] Note type selector (Sale, Purchase, Expense) and free-text box; a few steps, no training needed (NFR1)
+- [x] Confirmation screen shows product, quantity, unit, unit price, amount; fields editable; items needing a check highlighted; unknown item prompts choose or add; unknown unit prompts to define a conversion
+- [x] Insufficient stock prompt offers 'record the missing purchase' or 'adjust stock' (TC7)
+- [x] If the API returns 503 the manual entry form opens with the note text shown (TC9)
 
 ## E11-S4 Offline outbox
 
 *As a trader with poor signal, I never lose or duplicate a note.*
 
-- [ ] IndexedDB outbox (`idb`) with states queued, syncing, synced, failed; UUID `client_ref` per note; FIFO flush on `online`, app focus and Background Sync where available
-- [ ] 'Waiting to sync' badge; synced drafts appear in 'Needs confirmation'; failed items show the API message and can be edited or discarded
+- [x] IndexedDB outbox (`idb`) with states queued, syncing, synced, failed; UUID `client_ref` per note; FIFO flush on `online`, app focus and Background Sync where available
+- [x] 'Waiting to sync' badge; synced drafts appear in 'Needs confirmation'; failed items show the API message and can be edited or discarded
 - [ ] Playwright test: go offline, add 3 notes, go online, all 3 arrive once and in order (TC8); killing the network mid-request and retrying creates no duplicate (TC6)
-- [ ] No tokens stored in IndexedDB; caches cleared on logout (SECURITY S14)
+- [x] No tokens stored in IndexedDB; caches cleared on logout (SECURITY S14)
 
 ## E11-S5 Dashboard and recommendation actions
 

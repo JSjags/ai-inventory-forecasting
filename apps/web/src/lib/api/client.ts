@@ -20,6 +20,7 @@ export type ProductUpdate = ApiSchemas["ProductUpdate"];
 export type NoteSubmit = ApiSchemas["NoteSubmit"];
 export type DraftEntry = ApiSchemas["DraftEntry"];
 export type NoteDraft = ApiSchemas["NoteDraft"];
+export type NoteSummary = ApiSchemas["NoteSummary"];
 export type NoteConfirm = ApiSchemas["NoteConfirm"];
 export type ConfirmResult = ApiSchemas["ConfirmResult"];
 export type StockAdjustmentCreate = ApiSchemas["StockAdjustmentCreate"];
@@ -29,6 +30,8 @@ export type RecommendationUpdate = ApiSchemas["RecommendationUpdate"];
 export type Dashboard = ApiSchemas["Dashboard"];
 export type HealthzResponse =
   ApiOperations["healthz"]["responses"][200]["content"]["application/json"];
+export type ListNotesQuery =
+  NonNullable<ApiOperations["listNotes"]["parameters"]["query"]>;
 export type ListTransactionsQuery =
   NonNullable<ApiOperations["listTransactions"]["parameters"]["query"]>;
 
@@ -384,6 +387,20 @@ export function createApiClient(options: ApiClientOptions = {}) {
         method: "PATCH",
         path: `/api/v1/products/${String(id)}`,
         body,
+      });
+    },
+
+    listNotes(
+      query?: ListNotesQuery,
+      signal?: AbortSignal,
+    ): Promise<NoteSummary[]> {
+      return request<NoteSummary[]>({
+        method: "GET",
+        path: "/api/v1/notes",
+        query: query
+          ? { status: query.status, limit: query.limit }
+          : undefined,
+        signal,
       });
     },
 

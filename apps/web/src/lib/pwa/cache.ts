@@ -1,3 +1,5 @@
+import { clearOutbox } from "./outbox";
+
 /**
  * Service Worker & Cache Storage helpers aligned with SECURITY.md S14.
  *
@@ -41,16 +43,28 @@ export interface ClearCachesOptions {
    * Useful for deterministic unit testing in Node.
    */
   cacheStorage?: CacheStorage;
+  /**
+   * Optional outbox clear hook (defaults to `clearOutbox`).
+   */
+  clearOutboxImpl?: () => Promise<void>;
 }
 
 /**
- * Purges all Cache Storage buckets for the current origin (SECURITY.md S14).
+ * Purges all Cache Storage buckets AND clears the IndexedDB offline outbox
+ * for the current origin (SECURITY.md S14).
  * Called on logout and available from Settings.
- * Safe to invoke in SSR or browsers without CacheStorage support.
+ * Safe to invoke in SSR or browsers without CacheStorage/IndexedDB support.
  */
 export async function clearAppCaches(
   options: ClearCachesOptions = {},
 ): Promise<string[]> {
+  const clearOutboxFn = options.clearOutboxImpl ?? (() => clearOutbox());
+  try {
+    await clearOutboxFn();
+  } catch {
+    // Do not block Cache Storage cleanup if IndexedDB is unavailable.
+  }
+
   const storage =
     options.cacheStorage ??
     (typeof globalThis !== "undefined" && "caches" in globalThis

@@ -21,6 +21,8 @@ import { AlertBanner } from "./AlertBanner";
 
 interface ProductFormModalProps {
   product: Product | null;
+  initialName?: string;
+  initialUnit?: string;
   onClose: () => void;
   onSaved: (product: Product, mode: "create" | "edit") => void;
 }
@@ -75,6 +77,8 @@ function parseNonEmptyNumber(raw: string): number {
 
 export function ProductFormModal({
   product,
+  initialName,
+  initialUnit,
   onClose,
   onSaved,
 }: ProductFormModalProps) {
@@ -85,11 +89,15 @@ export function ProductFormModal({
     Object.keys(product?.unit_conversions ?? {}).length + 1,
   );
 
-  const [name, setName] = useState<string>(() => product?.name ?? "");
+  const [name, setName] = useState<string>(
+    () => product?.name ?? initialName ?? "",
+  );
   const [aliasesText, setAliasesText] = useState<string>(() =>
     (product?.aliases ?? []).join(", "),
   );
-  const [baseUnit, setBaseUnit] = useState<string>(() => product?.unit ?? "pack");
+  const [baseUnit, setBaseUnit] = useState<string>(
+    () => product?.unit ?? (initialUnit?.trim() || "pack"),
+  );
   const [purchaseUnit, setPurchaseUnit] = useState<string>(
     () => product?.purchase_unit ?? "",
   );

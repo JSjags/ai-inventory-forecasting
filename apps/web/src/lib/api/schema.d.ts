@@ -132,7 +132,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List recent notes for the shop (used by the PWA Needs confirmation queue on reload, OPEN_QUESTIONS B19) */
+        get: operations["listNotes"];
         put?: never;
         /**
          * Submit a note and receive draft entries for confirmation (idempotent on client_ref)
@@ -392,8 +393,22 @@ export interface components {
             status?: "pending" | "drafted" | "confirmed";
             entries?: components["schemas"]["DraftEntry"][];
         };
+        NoteSummary: {
+            /** Format: int64 */
+            note_id: number;
+            client_ref: string;
+            /** @enum {string} */
+            note_type: "sale" | "purchase" | "expense";
+            text: string;
+            /** @enum {string} */
+            status: "pending" | "drafted" | "confirmed";
+            /** Format: date-time */
+            created_at: string;
+            entries: components["schemas"]["DraftEntry"][];
+        };
+        /** @description Sale and purchase entries require product_id, quantity and unit; expense entries require amount (OPEN_QUESTIONS B17). */
         NoteConfirm: {
-            entries: (components["schemas"]["DraftEntry"] & Record<string, never>)[];
+            entries: components["schemas"]["DraftEntry"][];
         };
         ConfirmResult: {
             stock?: {
@@ -402,6 +417,7 @@ export interface components {
                 stock_on_hand?: number;
             }[];
             recommendation?: components["schemas"]["Recommendation"];
+            recommendations?: components["schemas"]["Recommendation"][];
         };
         StockAdjustmentCreate: {
             /** Format: int64 */
@@ -759,6 +775,30 @@ export interface operations {
             409: components["responses"]["Conflict"];
         };
     };
+    listNotes: {
+        parameters: {
+            query?: {
+                status?: "pending" | "drafted" | "confirmed";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Notes with their latest draft entries */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteSummary"][];
+                };
+            };
+            401: components["responses"]["Unauthorized"];
+        };
+    };
     submitNote: {
         parameters: {
             query?: never;
@@ -811,6 +851,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             422: components["responses"]["Unprocessable"];
         };
     };
