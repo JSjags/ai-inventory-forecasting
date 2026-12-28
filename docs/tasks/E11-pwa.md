@@ -48,8 +48,8 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I see stock, forecasts and what to buy.*
 
-- [ ] Dashboard shows stock levels, recent transactions, per-product forecast, restock list with 'Buy 4 cartons of X (about ₦N)'; slow-moving and 'more sales needed' states; 'limited history' badge
-- [ ] Mark ordered, received, dismissed (FR10); last-updated label; stale-while-revalidate cache for read-only offline use
+- [x] Dashboard shows stock levels, recent transactions, per-product forecast, restock list with 'Buy 4 cartons of X (about ₦N)'; slow-moving and 'more sales needed' states; 'limited history' badge
+- [x] Mark ordered, received, dismissed (FR10); last-updated label; stale-while-revalidate cache for read-only offline use
 - [ ] Works on a low-cost Android phone in Chrome (NFR7); Lighthouse performance run on a throttled mobile profile
 
 ## Docs to update when this epic changes anything
