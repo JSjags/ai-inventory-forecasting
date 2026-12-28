@@ -23,10 +23,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the ML service, I choose the method by history length.*
 
-- [ ] Rules per thesis 3.6.1: expected weekly sales / 7 until first sale (needs optional `expected_weekly_sales`, OPEN_QUESTIONS B3); average daily sales to one week; seasonal naive from one to eight weeks; chosen model from eight weeks
+- [x] Rules per thesis 3.6.1: expected weekly sales / 7 until first sale (needs optional `expected_weekly_sales`, OPEN_QUESTIONS B3); average daily sales to one week; seasonal naive from one to eight weeks; chosen model from eight weeks
 - [ ] No figure and no sales: no forecast and a `needs_more_sales` result
-- [ ] Response carries `method` and `limited_history`; `model_version` from the manifest
-- [ ] pytest for each stage boundary (day 0, first sale, 7 days, 8 weeks)
+- [x] Response carries `method` and `limited_history`; `model_version` from the manifest
+- [x] pytest for each stage boundary (day 0, first sale, 7 days, 8 weeks)
 
 ## E09-S3 Go seasonal naive fallback
 
