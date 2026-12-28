@@ -15,16 +15,16 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I want the 72-setting grid on validation, so that the model choice is principled.*
 
-- [ ] Feature builder per thesis 3.5.4 (lags 1/7/14/28; rolling mean+std 7/14/28; calendar; promotion; holiday; item; horizon 1..14)
-- [ ] Grid: leaves {15,31,63} x lr {0.03,0.05,0.1} x min rows {20,50} x feature fraction {0.8,1.0} x loss {regression, tweedie}; up to 2,000 trees, early stopping 100 rounds on validation MAE; deterministic on; seed 42 (A9)
+- [x] Feature builder per thesis 3.5.4 (lags 1/7/14/28; rolling mean+std 7/14/28; calendar; promotion; holiday; item; horizon 1..14)
+- [x] Grid: leaves {15,31,63} x lr {0.03,0.05,0.1} x min rows {20,50} x feature fraction {0.8,1.0} x loss {regression, tweedie}; up to 2,000 trees, early stopping 100 rounds on validation MAE; deterministic on; seed 42 (A9)
 - [ ] Best setting by validation MAE, RMSE for ties; saved with `save_model`
 
 ## E05-S2 Prophet per item
 
 *As the researcher, I want per-item Prophet with the 12-setting grid, so that the second candidate is fair.*
 
-- [ ] Weekly and yearly seasonality; Ecuadorian holidays from `holidays_events`; promotion regressor; negatives clipped to 0
-- [ ] Grid changepoint_prior_scale {0.01,0.05,0.1,0.5} x seasonality_prior_scale {1,5,10}; parallel over items; smaller grid fallback documented if too slow
+- [x] Weekly and yearly seasonality; Ecuadorian holidays from `holidays_events`; promotion regressor; negatives clipped to 0
+- [x] Grid changepoint_prior_scale {0.01,0.05,0.1,0.5} x seasonality_prior_scale {1,5,10}; parallel over items; smaller grid fallback documented if too slow
 - [ ] Saved with `model_to_json` per item
 
 ## E05-S3 Selection and test evaluation (once)
