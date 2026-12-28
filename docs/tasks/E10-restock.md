@@ -32,9 +32,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I simulate both policies on identical demand.*
 
-- [ ] `pipelines/simulation`: 100 items, 61-day test period, start stock = 14 days of average validation sales, arrivals then demand then order, unmet demand lost, whole units
-- [ ] Naive rule Eq 3.3 (`S7`) and the module use the same demand and lead times; module uses the chosen model's fresh daily forecast
-- [ ] Python restock policy passes the same golden vectors as Go
+- [x] `pipelines/simulation`: 100 items, 61-day test period, start stock = 14 days of average validation sales, arrivals then demand then order, unmet demand lost, whole units
+- [x] Naive rule Eq 3.3 (`S7`) and the module use the same demand and lead times; module uses the chosen model's fresh daily forecast
+- [x] Python restock policy passes the same golden vectors as Go
 - [ ] Outputs: `reports/simulation/log.csv`; fill rate (3.8), stockout rate (3.9), average stock, orders per item
 
 ## E10-S4 Scenarios (drop in this order if time is short)
