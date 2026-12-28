@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { createSerwistRoute } from "@serwist/turbopack";
 
+// Generate a unique revision per production build so Serwist precaching
+// invalidates cached app-shell HTML whenever CSS/JS chunks change.
 const revision =
   process.env.NEXT_BUILD_ID ??
   process.env.VERCEL_GIT_COMMIT_SHA ??
-  process.env.npm_package_version ??
-  "1";
+  randomUUID();
 
 export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
   createSerwistRoute({

@@ -113,11 +113,13 @@ export function StockAdjustmentModal({
         }
       }}
     >
-      <div
+      <form
         className="modal-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
+        onSubmit={handleSubmit}
+        noValidate
       >
         <div className="modal-header">
           <h2 id={headingId}>Stock count · {product.name ?? "Product"}</h2>
@@ -132,8 +134,7 @@ export function StockAdjustmentModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="modal-body">
+        <div className="modal-body">
             {formError ? (
               <AlertBanner variant="danger">{formError}</AlertBanner>
             ) : null}
@@ -223,16 +224,15 @@ export function StockAdjustmentModal({
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="btn btn--primary"
-              disabled={mutation.isPending}
-            >
-              {mutation.isPending ? "Saving count..." : "Save stock count"}
-            </button>
-          </div>
-        </form>
-      </div>
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending ? "Saving count..." : "Save stock count"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

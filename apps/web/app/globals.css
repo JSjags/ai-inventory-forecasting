@@ -970,6 +970,7 @@ textarea {
 
 @media (min-width: 640px) {
   .modal-dialog {
+    max-height: calc(100dvh - 40px);
     border-radius: var(--radius-card);
   }
 }

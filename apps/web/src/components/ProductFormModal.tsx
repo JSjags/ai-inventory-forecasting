@@ -353,11 +353,13 @@ export function ProductFormModal({
         }
       }}
     >
-      <div
+      <form
         className="modal-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
+        onSubmit={handleSubmit}
+        noValidate
       >
         <div className="modal-header">
           <h2 id={headingId}>{isEdit ? "Edit product" : "Add product"}</h2>
@@ -372,8 +374,7 @@ export function ProductFormModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} noValidate>
-          <div className="modal-body">
+        <div className="modal-body">
             {formError ? (
               <AlertBanner variant="danger">{formError}</AlertBanner>
             ) : null}
@@ -744,22 +745,21 @@ export function ProductFormModal({
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="btn btn--primary"
-              disabled={mutation.isPending}
-            >
-              {mutation.isPending
-                ? isEdit
-                  ? "Saving changes..."
-                  : "Adding product..."
-                : isEdit
-                  ? "Save changes"
-                  : "Add product"}
-            </button>
-          </div>
-        </form>
-      </div>
+          <button
+            type="submit"
+            className="btn btn--primary"
+            disabled={mutation.isPending}
+          >
+            {mutation.isPending
+              ? isEdit
+                ? "Saving changes..."
+                : "Adding product..."
+              : isEdit
+                ? "Save changes"
+                : "Add product"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

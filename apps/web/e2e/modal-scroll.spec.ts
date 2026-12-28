@@ -120,5 +120,42 @@ test.describe('Modal vertical scrolling (NFR7 mobile & desktop)', () => {
     await stockReason.scrollIntoViewIfNeeded();
     await stockReason.fill('Shelf check');
     await expect(stockReason).toHaveValue('Shelf check');
+
+    await dialog.getByRole('button', { name: /cancel/i }).click();
+    await expect(dialog).toBeHidden();
+
+    // 3. Verify ProductFormModal also scrolls cleanly on a desktop 1280x760 viewport.
+    await page.setViewportSize({ width: 1280, height: 760 });
+    await page.getByRole('button', { name: /\+?\s*add product/i }).first().click();
+    await expect(dialog).toBeVisible();
+    const desktopBody = dialog.locator('.modal-body');
+    const desktopMetrics = await desktopBody.evaluate((el) => ({
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      overflowY: getComputedStyle(el).overflowY,
+    }));
+    expect(desktopMetrics.overflowY).toMatch(/auto|scroll/);
+    expect(desktopMetrics.scrollHeight).toBeGreaterThan(desktopMetrics.clientHeight);
+    const desktopBox = await desktopBody.boundingBox();
+    expect(desktopBox).not.toBeNull();
+    await page.mouse.move(
+      (desktopBox?.x ?? 0) + (desktopBox?.width ?? 100) / 2,
+      (desktopBox?.y ?? 0) + (desktopBox?.height ?? 100) / 2,
+    );
+    await page.mouse.wheel(0, 500);
+    await expect
+      .poll(async () => desktopBody.evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(100);
+  });
+
+  test('Service Worker precache uses unique build revision and no-store header', async ({
+    request,
+  }) => {
+    const res = await request.get('/serwist/sw.js');
+    expect(res.status()).toBe(200);
+    expect(res.headers()['cache-control'] ?? '').toContain('no-store');
+    const body = await res.text();
+    expect(body).not.toContain('revision:"0.1.0"');
+    expect(body).toContain('url:"/products"');
   });
 });
