@@ -37,8 +37,12 @@ type Querier interface {
 	InsertRefreshToken(ctx context.Context, arg InsertRefreshTokenParams) error
 	InsertStockAdjustment(ctx context.Context, arg InsertStockAdjustmentParams) (StockAdjustment, error)
 	InsertTransaction(ctx context.Context, arg InsertTransactionParams) (Transaction, error)
+	// Forecast, nightly scheduler, and dashboard queries (epic E09, FR7, TR4, TR7, TR9, TR12, SECURITY.md S5).
+	ListAllShopsForScheduler(ctx context.Context) ([]ListAllShopsForSchedulerRow, error)
 	ListDailySalesForProduct(ctx context.Context, arg ListDailySalesForProductParams) ([]ListDailySalesForProductRow, error)
+	ListLastSaleDatesForShop(ctx context.Context, shopID int64) ([]ListLastSaleDatesForShopRow, error)
 	ListLatestForecastsForProduct(ctx context.Context, arg ListLatestForecastsForProductParams) ([]ListLatestForecastsForProductRow, error)
+	ListLatestForecastsForShop(ctx context.Context, arg ListLatestForecastsForShopParams) ([]ListLatestForecastsForShopRow, error)
 	ListNotesForShop(ctx context.Context, arg ListNotesForShopParams) ([]Note, error)
 	// Computes actual - predicted for one-day-ahead forecasts (target_date = made_on + 1) over recent days.
 	ListOneDayAheadForecastErrorsForProduct(ctx context.Context, arg ListOneDayAheadForecastErrorsForProductParams) ([]ListOneDayAheadForecastErrorsForProductRow, error)
@@ -63,6 +67,7 @@ type Querier interface {
 	UpdateProductStockOnHand(ctx context.Context, arg UpdateProductStockOnHandParams) (Product, error)
 	UpdateRecommendationStatusForShop(ctx context.Context, arg UpdateRecommendationStatusForShopParams) (UpdateRecommendationStatusForShopRow, error)
 	UpdateShopSettings(ctx context.Context, arg UpdateShopSettingsParams) (Shop, error)
+	UpsertForecast(ctx context.Context, arg UpsertForecastParams) error
 	UpsertPendingRecommendation(ctx context.Context, arg UpsertPendingRecommendationParams) (RestockRecommendation, error)
 }
 

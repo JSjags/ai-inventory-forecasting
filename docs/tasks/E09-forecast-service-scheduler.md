@@ -15,9 +15,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the system, I build each product's daily series and its forecast error spread.*
 
-- [ ] SQL: per shop, per product, `SUM(quantity_base)` of confirmed sales by day in the shop timezone, zero-filled in Go
-- [ ] sigma_e = std of (actual - 1-day-ahead forecast) over the last 28 days from stored forecasts; fallback to std of daily sales over 28 days until 28 errors exist (3.6.3)
-- [ ] Unit tests with hand-built sales and forecast fixtures
+- [x] SQL: per shop, per product, `SUM(quantity_base)` of confirmed sales by day in the shop timezone, zero-filled in Go
+- [x] sigma_e = std of (actual - 1-day-ahead forecast) over the last 28 days from stored forecasts; fallback to std of daily sales over 28 days until 28 errors exist (3.6.3)
+- [x] Unit tests with hand-built sales and forecast fixtures
 
 ## E09-S2 Cold-start forecasting in /forecast
 
@@ -32,17 +32,17 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the Go API, I can forecast alone if the ML service fails.*
 
-- [ ] `internal/forecast/naive.go` implements Eq 2.6 with m=7; test vectors shared with the Python version in `contracts/`
-- [ ] On `/forecast` failure or 2-minute timeout (A10): previous forecasts kept, naive used for affected products, failure logged (TC10)
+- [x] `internal/forecast/naive.go` implements Eq 2.6 with m=7; test vectors shared with the Python version in `contracts/`
+- [x] On `/forecast` failure or 2-minute timeout (A10): previous forecasts kept, naive used for affected products, failure logged (TC10)
 
 ## E09-S4 Scheduler
 
 *As a trader, I find a fresh restock list each morning.*
 
-- [ ] `internal/scheduler` runs the nightly job at `NIGHTLY_CRON` (default 02:00 Africa/Lagos, OPEN_QUESTIONS B8), batching `/forecast` calls, horizon = max(L+R) in the shop
-- [ ] `POST /internal/jobs/nightly` (internal key) triggers it on demand; `SCHEDULER_ENABLED=false` disables the timer for sleeping hosts
-- [ ] Idempotent per product and day (unique `forecasts` constraint); duration logged
-- [ ] Weekly retrain job for products with 8+ weeks of data (internal, no public endpoint)
+- [x] `internal/scheduler` runs the nightly job at `NIGHTLY_CRON` (default 02:00 Africa/Lagos, OPEN_QUESTIONS B8), batching `/forecast` calls, horizon = max(L+R) in the shop
+- [x] `POST /internal/jobs/nightly` (internal key) triggers it on demand; `SCHEDULER_ENABLED=false` disables the timer for sleeping hosts
+- [x] Idempotent per product and day (unique `forecasts` constraint); duration logged
+- [x] Weekly retrain job for products with 8+ weeks of data (internal, no public endpoint)
 
 ## Docs to update when this epic changes anything
 

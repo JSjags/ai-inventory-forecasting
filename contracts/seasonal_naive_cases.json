@@ -1,0 +1,23 @@
+{
+  "_comment": "Shared seasonal-naive (Eq 2.6, m=7) test vectors for Go (services/api/internal/forecast) and Python (services/ml/app/forecasting.py & pipelines/forecasting/baseline.py).",
+  "cases": [
+    {
+      "id": "exact-7-day-cycle-horizon-9",
+      "history": [5, 4, 4, 5, 6, 7, 5],
+      "horizon": 9,
+      "expected": [5, 4, 4, 5, 6, 7, 5, 5, 4]
+    },
+    {
+      "id": "14-day-history-uses-latest-7-days",
+      "history": [1, 1, 1, 1, 1, 1, 1, 2, 3, 4, 5, 6, 7, 8],
+      "horizon": 10,
+      "expected": [2, 3, 4, 5, 6, 7, 8, 2, 3, 4]
+    },
+    {
+      "id": "zeros-preserved-and-negatives-clamped",
+      "history": [0, 3, 0, -2, 5, 0, 1],
+      "horizon": 7,
+      "expected": [0, 3, 0, 0, 5, 0, 1]
+    }
+  ]
+}

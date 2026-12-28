@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/auth"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/dashboard"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/forecast"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/httpx"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/notes"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/config"
@@ -22,6 +24,7 @@ import (
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/mlclient"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/products"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/restock"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/scheduler"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/stock"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -30,13 +33,15 @@ import (
 )
 
 type routerDeps struct {
-	cfg             config.Config
-	logger          *slog.Logger
-	authHandler     *auth.Handler
-	productsHandler *products.Handler
-	stockHandler    *stock.Handler
-	restockHandler  *restock.Handler
-	notesHandler    *notes.Handler
+	cfg              config.Config
+	logger           *slog.Logger
+	authHandler      *auth.Handler
+	productsHandler  *products.Handler
+	stockHandler     *stock.Handler
+	restockHandler   *restock.Handler
+	notesHandler     *notes.Handler
+	dashboardHandler *dashboard.Handler
+	schedulerRunner  *scheduler.Runner
 }
 
 func newRouter(deps routerDeps) http.Handler {
@@ -104,8 +109,15 @@ func newRouter(deps routerDeps) http.Handler {
 					pr.Post("/notes", deps.notesHandler.Submit)
 					pr.Post("/notes/{id}/confirm", deps.notesHandler.Confirm)
 				}
+				if deps.dashboardHandler != nil {
+					pr.Get("/dashboard", deps.dashboardHandler.Get)
+				}
 			})
 		})
+	}
+
+	if deps.schedulerRunner != nil {
+		r.Post("/internal/jobs/nightly", deps.schedulerRunner.TriggerNightlyHandler)
 	}
 
 	return r
@@ -155,6 +167,8 @@ func main() {
 	var stockHandler *stock.Handler
 	var restockHandler *restock.Handler
 	var notesHandler *notes.Handler
+	var dashboardHandler *dashboard.Handler
+	var schedRunner *scheduler.Runner
 	if cfg.DatabaseURL != "" {
 		poolCtx, poolCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		pool, poolErr := db.NewPool(poolCtx, cfg.DatabaseURL)
@@ -188,12 +202,21 @@ func main() {
 		restockHandler = restock.NewHandler(restockSvc, logger)
 		notesSvc := notes.NewService(notes.NewRepository(store), mlClient, restockSvc, cfg.FuzzyMatchThreshold, logger)
 		notesHandler = notes.NewHandler(notesSvc, logger)
+		forecastSvc := forecast.NewService(forecast.NewRepository(store), mlClient, restockSvc, logger)
+		schedRunner = scheduler.NewRunner(store, forecastSvc, cfg.InternalAPIKey, cfg.NightlyCron, cfg.SchedulerEnabled, logger)
+		if schedErr := schedRunner.Start(); schedErr != nil {
+			logger.Error("start nightly scheduler failed", "err", schedErr)
+			os.Exit(1)
+		}
+		defer schedRunner.Stop()
+		dashSvc := dashboard.NewService(dashboard.NewRepository(store), productsSvc, stockSvc, restockSvc)
+		dashboardHandler = dashboard.NewHandler(dashSvc, logger)
 	}
 
 	addr := ":" + cfg.APIPort
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler, stockHandler: stockHandler, restockHandler: restockHandler, notesHandler: notesHandler}),
+		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler, stockHandler: stockHandler, restockHandler: restockHandler, notesHandler: notesHandler, dashboardHandler: dashboardHandler, schedulerRunner: schedRunner}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
