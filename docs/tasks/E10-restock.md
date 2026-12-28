@@ -15,9 +15,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the system, I compute DL, SS, ROP, I and Q the way the thesis does.*
 
-- [ ] `internal/restock` implements the six steps of 3.6.3; rounding rules per RESTOCK_LOGIC.md section 2 (SS ceil for ROP, raw buffer in Q, ceil to purchase units)
-- [ ] Test loads `contracts/restock_golden_cases.json` and reproduces every `expected` field for all four cases (Peak milk 4 cartons ₦120,000; noodles 17 cartons ₦204,000)
-- [ ] Edge cases from RESTOCK_LOGIC.md section 4 each have a test: zero-sales, slow-moving (28 days), unit conversion, limited history flag (under 14 days), no figure and no sales
+- [x] `internal/restock` implements the six steps of 3.6.3; rounding rules per RESTOCK_LOGIC.md section 2 (SS ceil for ROP, raw buffer in Q, ceil to purchase units)
+- [x] Test loads `contracts/restock_golden_cases.json` and reproduces every `expected` field for all four cases (Peak milk 4 cartons ₦120,000; noodles 17 cartons ₦204,000)
+- [x] Edge cases from RESTOCK_LOGIC.md section 4 each have a test: zero-sales, slow-moving (28 days), unit conversion, limited history flag (under 14 days), no figure and no sales
 
 ## E10-S2 Lead-time learning and recommendation lifecycle
 
