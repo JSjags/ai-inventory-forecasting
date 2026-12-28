@@ -13,8 +13,8 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I rebuild every table and figure from saved CSVs.*
 
-- [ ] `make report` runs `python -m pipelines.report` and writes tables (Markdown/CSV/LaTeX-friendly) and figures to `reports/out/`
-- [ ] Includes MAE/RMSE tables, by horizon and family, Wilcoxon result, extraction tables, cost and latency, simulation tables and stock-over-time charts, Table 3.11 completed, SUS table with CI
+- [x] `make report` runs `python -m pipelines.report` and writes tables (Markdown/CSV/LaTeX-friendly) and figures to `reports/out/`
+- [x] Includes MAE/RMSE tables, by horizon and family, Wilcoxon result, extraction tables, cost and latency, simulation tables and stock-over-time charts, Table 3.11 completed, SUS table with CI
 
 ## E14-S2 Thesis consistency pass
 

@@ -17,7 +17,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 - [x] `pipelines/extraction/train.py` token classification on AfroXLMR-base, first-sub-word labelling, max length 128, AdamW, weight decay 0.01, linear schedule with 10% warm-up, batch 16, up to 20 epochs, early stop after 3 epochs without validation-F1 improvement
 - [ ] Learning rate chosen from 2e-5, 3e-5, 5e-5 on validation F1; final setting trained with seeds 42, 43, 44 (A8); mean and spread of test F1 reported
-- [ ] Colab/Kaggle notebook in `notebooks/` calls the script only; checkpoints resumable; saved with `save_pretrained` plus `labels.json` and `manifest.json` under `models/extract/v1/`
+- [x] Colab/Kaggle notebook in `notebooks/` calls the script only; checkpoints resumable; saved with `save_pretrained` plus `labels.json` and `manifest.json` under `models/extract/v1/`
 
 ## E07-S2 LLM comparison
 

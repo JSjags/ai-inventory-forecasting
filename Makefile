@@ -100,7 +100,8 @@ fetch-data: ## download Favorita via Kaggle CLI into services/ml/data/raw (E04, 
 fetch-models: ## fetch released model folders into services/ml/models (E05/E07)
 	@echo "Not implemented yet: epic E05/E07"; exit 1
 report: ## rebuild all Chapter 4 tables and figures from saved CSVs (E14)
-	@echo "Not implemented yet: epic E14"; exit 1
+	@test -x "$(ML_PY)" || $(MAKE) ml-install
+	cd "$(ML_DIR)" && "$(ML_PY)" -m pipelines.report --reports-dir "$(CURDIR)/reports" --out-dir "$(CURDIR)/reports/out"
 seed-demo: ## seed the demo shop for usability sessions (E12-S2)
 	@DB_URL="$$(bash scripts/db_url.sh)"; \
 	cd services/api && DATABASE_URL="$$DB_URL" ML_MODE="$${ML_MODE:-mock}" go run ./cmd/seed-demo
