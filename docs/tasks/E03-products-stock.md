@@ -24,10 +24,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the system, I must change stock only inside one DB transaction with the transaction rows (thesis 3.4.5).*
 
-- [ ] `stock.Apply(ctx, tx, entries)` converts to base units, locks product rows `FOR UPDATE` in id order, inserts transactions, updates `stock_on_hand`
-- [ ] A sale larger than stock returns a typed `ErrInsufficientStock` mapped to 422 with `details` listing product, requested, available (TC7)
-- [ ] Concurrency test: two simultaneous sales cannot drive stock below zero
-- [ ] Unit conversion test: purchase of 2 cartons adds 24 packs when 1 carton = 12 packs
+- [x] `stock.Apply(ctx, tx, entries)` converts to base units, locks product rows `FOR UPDATE` in id order, inserts transactions, updates `stock_on_hand`
+- [x] A sale larger than stock returns a typed `ErrInsufficientStock` mapped to 422 with `details` listing product, requested, available (TC7)
+- [x] Concurrency test: two simultaneous sales cannot drive stock below zero
+- [x] Unit conversion test: purchase of 2 cartons adds 24 packs when 1 carton = 12 packs
 
 ## E03-S3 Stock adjustments and listing
 

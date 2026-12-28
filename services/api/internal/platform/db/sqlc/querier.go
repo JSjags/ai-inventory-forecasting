@@ -24,14 +24,20 @@ type Querier interface {
 	GetShopByID(ctx context.Context, shopID int64) (Shop, error)
 	InsertLoginAttempt(ctx context.Context, arg InsertLoginAttemptParams) error
 	InsertRefreshToken(ctx context.Context, arg InsertRefreshTokenParams) error
+	InsertTransaction(ctx context.Context, arg InsertTransactionParams) (Transaction, error)
 	ListProductsByShop(ctx context.Context, shopID int64) ([]Product, error)
 	ListRecentFailedLoginAttempts(ctx context.Context, arg ListRecentFailedLoginAttemptsParams) ([]ListRecentFailedLoginAttemptsRow, error)
+	// Stock ledger queries (epic E03-S2 & E03-S3, FR6, TR1, TR11, SECURITY.md S5).
+	// Every query filters by shop_id from the authenticated JWT.
+	// Locks product rows in ascending product_id order inside WithTx to prevent deadlocks (DATA_MODEL invariant 3).
+	LockProductsDetailedForUpdate(ctx context.Context, arg LockProductsDetailedForUpdateParams) ([]LockProductsDetailedForUpdateRow, error)
 	// Locks product rows in ascending product_id order inside WithTx to prevent deadlocks (DATA_MODEL invariant 3).
 	LockProductsForUpdate(ctx context.Context, arg LockProductsForUpdateParams) ([]LockProductsForUpdateRow, error)
 	RevokeAllUserRefreshTokens(ctx context.Context, arg RevokeAllUserRefreshTokensParams) error
 	RevokeRefreshTokenByHash(ctx context.Context, arg RevokeRefreshTokenByHashParams) error
 	RevokeRefreshTokenByID(ctx context.Context, arg RevokeRefreshTokenByIDParams) error
 	UpdateProductForShop(ctx context.Context, arg UpdateProductForShopParams) (Product, error)
+	UpdateProductStockOnHand(ctx context.Context, arg UpdateProductStockOnHandParams) (Product, error)
 	UpdateShopSettings(ctx context.Context, arg UpdateShopSettingsParams) (Shop, error)
 }
 
