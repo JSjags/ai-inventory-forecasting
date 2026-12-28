@@ -23,8 +23,8 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I register, log in and manage products.*
 
-- [ ] Register, login, logout screens with plain-language errors from the API error JSON
-- [ ] Product list with stock; add/edit product form including units, conversions (typing cost per carton converts to per base unit), lead time, expected weekly sales
+- [x] Register, login, logout screens with plain-language errors from the API error JSON
+- [x] Product list with stock; add/edit product form including units, conversions (typing cost per carton converts to per base unit), lead time, expected weekly sales
 
 ## E11-S3 Note entry, confirmation and manual form
 

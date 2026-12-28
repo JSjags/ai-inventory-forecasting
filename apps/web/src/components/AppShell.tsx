@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { useAuth } from "./AuthProvider";
 import { NetworkStatusBadge } from "./NetworkStatusBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -140,7 +141,18 @@ function isRouteActive(pathname: string, href: string): boolean {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { isAuthenticated, shop, logout } = useAuth();
+  const [signingOut, setSigningOut] = useState(false);
   const isAuthPage = pathname === "/login" || pathname === "/register";
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await logout();
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   if (isAuthPage) {
     return (
@@ -192,9 +204,27 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="sidebar-footer">
           <NetworkStatusBadge />
           <ThemeToggle showLabel />
-          <Link href="/login" className="btn btn--secondary btn--full">
-            Sign in
-          </Link>
+          {isAuthenticated ? (
+            <>
+              {shop?.name ? (
+                <div className="sidebar-shop-pill" title={shop.name}>
+                  {shop.name}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                className="btn btn--secondary btn--full"
+                onClick={handleSignOut}
+                disabled={signingOut}
+              >
+                {signingOut ? "Signing out..." : "Sign out"}
+              </button>
+            </>
+          ) : (
+            <Link href="/login" className="btn btn--secondary btn--full">
+              Sign in
+            </Link>
+          )}
         </div>
       </aside>
 
