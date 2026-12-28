@@ -7,6 +7,7 @@ import { z } from "zod";
 import { formatApiError } from "@/lib/api/errors";
 import { AlertBanner } from "./AlertBanner";
 import { useAuth } from "./AuthProvider";
+import { BrandLockup } from "./BrandMark";
 
 const loginSchema = z.object({
   identifier: z
@@ -68,6 +69,14 @@ export function LoginForm() {
 
   return (
     <section className="card auth-card" aria-labelledby="login-heading">
+      <div className="auth-brand-banner">
+        <BrandLockup showTagline size={42} />
+        <div className="auth-brand-stamps">
+          <span className="badge badge--compact badge--info">EN + PIDGIN</span>
+          <span className="badge badge--compact badge--success">OFFLINE PWA</span>
+        </div>
+      </div>
+
       <div className="page-stack">
         <div>
           <h1 id="login-heading">Sign in</h1>

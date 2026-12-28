@@ -27,17 +27,18 @@ const firaCode = Fira_Code({
 });
 
 export const metadata: Metadata = {
-  applicationName: "Stock Advisor",
+  applicationName: "SabiStock",
   title: {
-    default: "Stock Advisor",
-    template: "%s · Stock Advisor",
+    default: "SabiStock",
+    template: "%s · SabiStock",
   },
-  description: "Record sales in English or Pidgin and get restock advice.",
+  description:
+    "SabiStock — record sales in English or Nigerian Pidgin and know what to restock next.",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "Stock Advisor",
+    title: "SabiStock",
   },
   icons: {
     icon: [

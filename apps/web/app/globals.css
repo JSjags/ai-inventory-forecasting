@@ -1,5 +1,5 @@
 /*
- * Stock Advisor Design System — Metro Cobalt Neo-Brutalist (Light & Dark)
+ * SabiStock Design System — Metro Cobalt Neo-Brutalist (Light & Dark)
  * Spec: docs/DESIGN_SYSTEM.md
  */
 
@@ -238,27 +238,62 @@ textarea {
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
   min-height: var(--touch-target);
-  font-family: var(--font-display), sans-serif;
-  font-weight: 800;
-  font-size: 1rem;
-  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+}
+
 .brand-mark {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: var(--radius-control);
   background-color: var(--primary);
-  color: var(--primary-ink);
   border: var(--border-width) solid var(--border-default);
   box-shadow: var(--shadow-sm);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.brand-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  gap: 3px;
+}
+
+.brand-wordmark {
+  font-family: var(--font-display), sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  letter-spacing: -0.03em;
+  color: var(--text-ink);
+}
+
+.brand-wordmark-accent {
+  color: var(--primary);
+}
+
+.brand-tagline {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .topbar-actions {
@@ -455,8 +490,50 @@ textarea {
 
 .auth-card {
   width: 100%;
-  max-width: 450px;
+  max-width: 460px;
   box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+
+.auth-brand-banner {
+  margin: -20px -20px 20px;
+  padding: 16px 20px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  border-bottom: var(--border-heavy) solid var(--border-default);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.auth-brand-banner .brand-wordmark {
+  color: #0B0F19;
+}
+
+.auth-brand-banner .brand-wordmark-accent {
+  color: #2553FF;
+}
+
+.auth-brand-banner .brand-tagline {
+  color: rgba(11, 15, 25, 0.72);
+}
+
+.auth-brand-banner .brand-mark {
+  border-color: #0B0F19;
+  box-shadow: 2px 2px 0px #0B0F19;
+}
+
+.auth-brand-stamps {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.auth-brand-stamps .badge {
+  border-color: #0B0F19;
+  box-shadow: 2px 2px 0px #0B0F19;
 }
 
 /* ==========================================================================

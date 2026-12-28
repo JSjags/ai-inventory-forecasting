@@ -1,8 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Stock Advisor">
-  <rect width="512" height="512" rx="96" fill="#1D4ED8"/>
-  <rect x="24" y="24" width="464" height="464" rx="76" fill="none" stroke="#DBEAFE" stroke-opacity="0.28" stroke-width="10"/>
-  <rect x="112" y="264" width="68" height="136" rx="14" fill="#DBEAFE"/>
-  <rect x="222" y="196" width="68" height="204" rx="14" fill="#FFFFFF"/>
-  <rect x="332" y="128" width="68" height="272" rx="14" fill="#FFFFFF"/>
-  <circle cx="366" cy="96" r="20" fill="#2DD4BF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SabiStock">
+  <!-- Neo-Brutalist Electric Cobalt badge -->
+  <rect x="16" y="16" width="480" height="480" rx="56" fill="#2553FF" stroke="#0B0F19" stroke-width="28"/>
+  <!-- Hard offset shadow behind stock crate -->
+  <polygon points="274,110 426,184 426,356 274,430 122,356 122,184" fill="#0B0F19"/>
+  <!-- Isometric stock crate -->
+  <polygon points="256,92 408,166 256,240 104,166" fill="#FFFFFF" stroke="#0B0F19" stroke-width="20" stroke-linejoin="round"/>
+  <polygon points="104,166 256,240 256,412 104,338" fill="#EFE8D9" stroke="#0B0F19" stroke-width="20" stroke-linejoin="round"/>
+  <polygon points="408,166 256,240 256,412 408,338" fill="#FFFFFF" stroke="#0B0F19" stroke-width="20" stroke-linejoin="round"/>
+  <!-- Tape seam across crate lid -->
+  <line x1="180" y1="129" x2="332" y2="203" stroke="#0B0F19" stroke-width="18" stroke-linecap="square"/>
+  <!-- Signal Yellow upward forecast bolt -->
+  <polygon points="292,158 190,288 260,288 232,390 356,240 282,240" fill="#FFD43B" stroke="#0B0F19" stroke-width="20" stroke-linejoin="round"/>
 </svg>

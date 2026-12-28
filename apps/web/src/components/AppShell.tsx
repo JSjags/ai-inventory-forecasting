@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
+import { BrandLockup } from "./BrandMark";
 import { NetworkStatusBadge } from "./NetworkStatusBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -120,18 +121,6 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
-function BrandMark() {
-  return (
-    <span className="brand-mark" aria-hidden="true">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-        <rect x="3" y="12" width="4.5" height="9" rx="1.2" opacity="0.65" />
-        <rect x="9.75" y="8" width="4.5" height="13" rx="1.2" />
-        <rect x="16.5" y="3" width="4.5" height="18" rx="1.2" />
-      </svg>
-    </span>
-  );
-}
-
 function isRouteActive(pathname: string, href: string): boolean {
   if (href === "/") {
     return pathname === "/";
@@ -158,9 +147,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <div className="auth-shell">
         <header className="mobile-topbar">
-          <Link href="/" className="brand-link">
-            <BrandMark />
-            <span>Stock Advisor</span>
+          <Link href="/" className="brand-link" aria-label="SabiStock Home">
+            <BrandLockup size={34} />
           </Link>
           <div className="topbar-actions">
             <NetworkStatusBadge />
@@ -175,9 +163,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="app-shell">
       <aside className="desktop-sidebar" aria-label="Main navigation">
-        <Link href="/" className="brand-link">
-          <BrandMark />
-          <span>Stock Advisor</span>
+        <Link href="/" className="brand-link" aria-label="SabiStock Home">
+          <BrandLockup showTagline size={40} />
         </Link>
 
         <nav className="sidebar-nav">
@@ -229,9 +216,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       <header className="mobile-topbar">
-        <Link href="/" className="brand-link">
-          <BrandMark />
-          <span>Stock Advisor</span>
+        <Link href="/" className="brand-link" aria-label="SabiStock Home">
+          <BrandLockup size={34} />
         </Link>
         <div className="topbar-actions">
           <NetworkStatusBadge />

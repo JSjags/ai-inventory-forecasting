@@ -2,9 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Stock Advisor",
-    short_name: "Stock Advisor",
-    description: "Record sales in English or Pidgin and get restock advice.",
+    name: "SabiStock — Smart Shop Restock",
+    short_name: "SabiStock",
+    description:
+      "Record sales in English or Nigerian Pidgin and know what to restock next.",
     start_url: "/",
     scope: "/",
     display: "standalone",
