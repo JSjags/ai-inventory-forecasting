@@ -1,0 +1,11 @@
+<View>
+  <Header value="Retail Transaction Note Entity Annotation (English / Nigerian Pidgin / Mixed — BIO Scheme)" />
+  <Labels name="label" toName="text" choice="single">
+    <Label value="ITEM" background="#1F77B4" hotkey="1" />
+    <Label value="QTY" background="#2CA02C" hotkey="2" />
+    <Label value="UNIT" background="#FF7F0E" hotkey="3" />
+    <Label value="PRICE" background="#9467BD" hotkey="4" />
+    <Label value="AMOUNT" background="#D62728" hotkey="5" />
+  </Labels>
+  <Text name="text" value="$text" granularity="word" />
+</View>
