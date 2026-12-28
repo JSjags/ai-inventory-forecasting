@@ -1,44 +1,44 @@
 # Stock Advisor Design System
 
-**Status:** Locked  
-**Theme:** Metro Cobalt (Light & Dark)  
+**Status:** Locked (v2 — Neo-Brutalist Update)  
+**Theme:** Metro Cobalt Neo-Brutalist (Light & Dark)  
 **Target:** Low-cost Android phones in Chrome (mobile-first, offline-first PWA) with full desktop support (NFR1, NFR7).
 
 ---
 
 ## 1. Design Principles
 
-1. **Market Daylight Legibility:** High-contrast surfaces (`AAA` text contrast in Light mode) and crisp `1.5px` borders so cards, prices, and restock warnings remain clear outdoors in bright sun or indoors under dim lighting.
-2. **Low-Friction Mobile Ergonomics:** All interactive controls (buttons, tab bar links, form inputs, toggles) maintain a minimum `44px × 44px` touch target.
-3. **Never Colour-Only:** Every status, warning, stock level, or connectivity state combines an icon, plain English text label, and distinct border/background treatment.
-4. **Plain English UI:** Short, direct trader wording. Money values always use Nigerian Naira formatting via `Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' })`. Restock advice text is rendered verbatim from the Go API — never computed in the browser.
-5. **Offline-First & Lightweight:** Fonts are self-hosted at build time via `next/font/google`; icons are lightweight inline SVGs; CSS uses native custom properties with zero heavy runtime styling libraries.
+1. **Tactile Neo-Brutalist Clarity:** Crisp `2px–2.5px` solid ink borders, zero-blur hard offset shadows (`2px`/`4px`/`6px`), sharp `4px` corners, bold color-blocked highlights, and physical press-in button interactions.
+2. **Market Daylight Legibility:** Warm archival paper canvas (`#F5F0E6`), pure white surfaces, true ink (`#0B0F19`), and signal yellow (`#FFD43B`) accents guarantee AAA contrast outdoors in bright sun or indoors under dim lighting.
+3. **Low-Friction Mobile Ergonomics:** All interactive controls (buttons, tab bar links, form inputs, toggles) maintain a minimum `44px × 44px` touch target.
+4. **Never Colour-Only:** Every status, warning, stock level, or connectivity state combines an icon, uppercase mono text stamp, and distinct border/stripe treatment.
+5. **Plain English UI:** Short, direct trader wording. Money values always use Nigerian Naira formatting via `Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' })`. Restock advice text is rendered verbatim from the Go API — never computed in the browser.
+6. **Offline-First & Lightweight:** Fonts are self-hosted at build time via `next/font/google`; icons are lightweight inline SVGs; CSS uses native custom properties and CSS dot-grid background with zero heavy runtime styling libraries.
 
 ---
 
-## 2. Colour Palette — Metro Cobalt
+## 2. Colour Palette — Metro Cobalt Neo-Brutalist
 
 The application defaults to the user's operating system colour scheme (`prefers-color-scheme`) and provides a persistent manual **Light / Dark / System** toggle via `[data-theme="light"]` and `[data-theme="dark"]` on `<html>`.
 
-| Token | CSS Variable | Light (Daylight AAA) | Dark (OLED High-Contrast) | Usage |
+| Token | CSS Variable | Light (Archival Neo-Brutalist) | Dark (Midnight Neo-Brutalist) | Usage |
 |---|---|---|---|---|
-| Canvas | `--bg-canvas` | `#EEF2F6` | `#090E1A` | Page background |
-| Surface | `--bg-surface` | `#FFFFFF` | `#111827` | Cards, navigation bars, modals |
-| Surface Alt | `--bg-surface-alt` | `#F8FAFC` | `#1E293B` | Secondary panels, input fills, table headers |
-| Border | `--border-default` | `#CBD5E1` | `#334155` | `1.5px` structural borders on cards & controls |
-| Ink | `--text-ink` | `#0F172A` | `#F1F5F9` | Primary headings, labels, values |
-| Muted | `--text-muted` | `#475569` | `#94A3B8` | Supporting text, captions, timestamps |
-| Primary | `--primary` | `#1D4ED8` | `#3B82F6` | Primary CTAs, active nav, focus rings |
-| Primary Hover | `--primary-hover` | `#1E40AF` | `#2563EB` | Primary button hover/active state |
-| Primary Ink | `--primary-ink` | `#FFFFFF` | `#FFFFFF` | Text & icons on primary surfaces |
-| Primary Soft | `--primary-soft` | `#DBEAFE` | `#172554` | Active nav pills, subtle highlights |
-| Warning | `--warning` | `#C2410C` | `#FB923C` | Restock due, needs-check flags, offline queue |
-| Warning BG | `--warning-bg` | `#FFEDD5` | `#331B0B` | Warning banner/badge background |
-| Warning Border | `--warning-border` | `#FB923C` | `#EA580C` | Warning callout border |
-| Danger | `--danger` | `#DC2626` | `#F87171` | Out of stock, API validation errors, destructive actions |
-| Danger BG | `--danger-bg` | `#FEE2E2` | `#3B1219` | Error alert background |
-| Success / Info | `--success` | `#0F766E` | `#2DD4BF` | Online badge, synced state, healthy stock |
-| Success BG | `--success-bg` | `#CCFBF1` | `#0D2E2B` | Healthy/online badge background |
+| Canvas | `--bg-canvas` | `#F5F0E6` | `#0D1017` | Page background with subtle `22px` dot-grid |
+| Surface | `--bg-surface` | `#FFFFFF` | `#151A25` | Cards, navigation bars, modals |
+| Surface Alt | `--bg-surface-alt` | `#EFE8D9` | `#1F2636` | Secondary panels, ledger grids, modal footers |
+| Border | `--border-default` | `#0B0F19` | `#E6E0D3` | `2px`–`2.5px` structural ink/chalk borders |
+| Hard Shadow | `--ink-shadow` | `#0B0F19` | `#000000` | Zero-blur offset shadows (`2px`/`4px`/`6px`) |
+| Ink | `--text-ink` | `#0B0F19` | `#F7F4EC` | Primary headings, labels, values |
+| Muted | `--text-muted` | `#464C5A` | `#A9B3C7` | Supporting text, captions, timestamps |
+| Primary | `--primary` | `#2553FF` | `#4D7CFF` | Primary CTAs, forecast bars, focus shadows |
+| Primary Hover | `--primary-hover` | `#173FD6` | `#3666F2` | Primary button hover/active state |
+| Accent | `--accent` | `#FFD43B` | `#FFE066` | Active nav, modal header, price stamps, highlight KPI |
+| Warning Stripe | `--warning-stripe` | `#FF6B2B` | `#FF8A3D` | Restock due accent stripes & check borders |
+| Warning BG | `--warning-bg` | `#FFD59E` | `#5B270B` | Warning stamp/alert fill |
+| Danger Stripe | `--danger-stripe` | `#EF4444` | `#FF5A5A` | Out of stock, API validation errors, destructive hover |
+| Danger BG | `--danger-bg` | `#FFC2C2` | `#5C151F` | Error stamp/alert fill |
+| Success Stripe | `--success-stripe` | `#10B981` | `#34D399` | Healthy stock, confirmed state |
+| Success BG | `--success-bg` | `#99F6C8` | `#0D4234` | Online & in-stock stamp fill |
 
 ---
 
@@ -48,58 +48,33 @@ Fonts are loaded through `next/font/google` in `apps/web/app/layout.tsx` and sel
 
 | Role | Font Family | Weights | CSS Variable | Usage |
 |---|---|---|---|---|
-| Display | **Syne** | `600`, `700` | `--font-display` | Brand wordmark, page titles, section headers |
+| Display | **Syne** | `700`, `800` | `--font-display` | Brand wordmark, page titles, section headers, product & advice titles |
 | Body & UI | **Work Sans** | `400`, `500`, `600`, `700` | `--font-sans` | Paragraphs, buttons, labels, navigation, error messages |
-| Tabular Mono | **Fira Code** | `500`, `600` | `--font-mono` | Naira (`₦`) prices, stock quantities, reorder points (ROP), dates/counts |
-
-### Type Scale
-
-- **Page Title (`h1`):** `Syne`, `clamp(1.5rem, 3.5vw, 1.875rem)`, weight `700`, line-height `1.2`, letter-spacing `-0.02em`.
-- **Section Heading (`h2`):** `Syne`, `1.125rem` (`18px`), weight `700`, line-height `1.3`.
-- **Card Title (`h3`):** `Work Sans`, `1rem` (`16px`), weight `600`, line-height `1.35`.
-- **Body:** `Work Sans`, `0.9375rem` (`15px`), weight `400`, line-height `1.5`.
-- **Small / Caption:** `Work Sans`, `0.8125rem` (`13px`), weight `500`, line-height `1.4`.
-- **Numeric KPI / Price:** `Fira Code`, `font-variant-numeric: tabular-nums`, weight `600`.
+| Tabular Mono | **Fira Code** | `500`, `600`, `700` | `--font-mono` | KPI numbers, Naira (`₦`) prices, badges/stamps, ROPs, chart labels |
 
 ---
 
-## 4. Shape, Borders & Spacing
+## 4. Shape, Borders, Shadows & Motion
 
-- **Border Radius:**
-  - `--radius-card: 10px` (cards, panels, callouts)
-  - `--radius-control: 10px` (buttons, text inputs, selects)
-  - `--radius-pill: 999px` (status badges only)
-- **Borders:** `--border-width: 1.5px solid var(--border-default)` across cards, inputs, and secondary buttons to guarantee crisp visual separation without relying on soft drop shadows.
+- **Corners:** `--radius-card: 4px`, `--radius-control: 4px`, `--radius-pill: 3px`.
+- **Borders:** `--border-width: 2px` across cards, controls, inputs, and badges; `--border-heavy: 2.5px` on modals, headers, and sidebar dividers.
+- **Hard Shadows (zero blur):** `--shadow-sm: 2px 2px 0`, `--shadow-md: 4px 4px 0`, `--shadow-lg: 6px 6px 0`.
+- **Tactile Press:** Buttons lift `(-1px, -1px)` on hover and press `(+2px, +2px)` into zero shadow on `:active`.
 - **Touch Targets:** `--touch-target: 44px` minimum height and width for every clickable control, tab item, icon button, and form field.
-- **Focus Indicator:** `2px solid var(--primary)` with `2px` offset on `:focus-visible`.
+- **Focus Indicator:** `3px solid var(--primary)` with `2px` offset on `:focus-visible`; inputs gain `3px 3px 0 var(--primary)` hard shadow on `:focus`.
 
 ---
 
 ## 5. Responsive Layout & Navigation Shell
 
-- **Mobile (`< 900px`):**
-  - Compact sticky top bar with Stock Advisor wordmark, **Online / Offline status badge**, and **Theme toggle**.
-  - Main content area with `16px` horizontal padding and bottom clearance for the tab bar (`env(safe-area-inset-bottom)` aware).
-  - Fixed bottom navigation bar with 5 primary destinations:
-    1. **Home** (`/`)
-    2. **+ Note** (`/notes`) — visually emphasized primary action
-    3. **Products** (`/products`)
-    4. **Restock** (`/restock`)
-    5. **Settings** (`/settings`)
-- **Desktop (`>= 900px`):**
-  - Persistent `248px` left sidebar with brand mark, primary navigation, connectivity status, and theme toggle.
-  - Main content container capped at `1040px` max width for comfortable scanning.
-- **Auth Routes (`/login`, `/register`):**
-  - Clean distraction-free layout with top bar (brand + connectivity badge + theme toggle) and centered card (`max-width: 440px`).
+- **Mobile (`< 900px`):** Sticky top bar + `16px` padded content + fixed 5-tab bottom navigation bar (`Home`, `+ Note`, `Products`, `Restock`, `Settings`).
+- **Desktop (`>= 900px`):** Persistent `256px` left sidebar with `2.5px` ink divider and `1080px` max-width main content area.
+- **Auth Routes (`/login`, `/register`):** Distraction-free centered card (`max-width: 450px`) with `--shadow-lg`.
 
 ---
 
 ## 6. Offline PWA & Security Rules (ADR-001, SECURITY.md S14)
 
-- **Installability:** Web app manifest served via `apps/web/app/manifest.ts` (`display: "standalone"`, `start_url: "/"`, `theme_color: "#1D4ED8"`, `background_color: "#EEF2F6"`, `192px` & `512px` PNG icons plus SVG icon).
-- **Service Worker:** Built with Serwist (`@serwist/turbopack`) and registered **only in production builds**.
-  - Precaches the app shell and static assets so routes open offline.
-  - Runtime caching (`StaleWhileRevalidate`) is strictly limited to `GET /api/v1/dashboard` and `GET /api/v1/products`.
-  - Auth endpoints (`/api/v1/auth/*`), note submissions/confirmations, and all mutations are strictly `NetworkOnly`.
-- **Token Hygiene:** Access tokens live **strictly in memory** (never in `localStorage`, `sessionStorage`, or IndexedDB). Refresh tokens live solely in the HTTP-only cookie scoped to `/api/v1/auth`.
-- **Logout Cleanup:** Logging out revokes the session on the API, clears the in-memory access token, and runs `clearAppCaches()` to purge cached API responses and pages.
+- **Installability:** Web app manifest served via `apps/web/app/manifest.ts` (`display: "standalone"`, `start_url: "/"`, `theme_color: "#2553FF"`, `background_color: "#F5F0E6"`).
+- **Service Worker:** Built with Serwist (`@serwist/turbopack`), registered only in production builds, with unique per-build precache revision and `Cache-Control: no-cache, no-store, must-revalidate` on `/serwist/:path*`.
+- **Token Hygiene & Logout Cleanup:** Access tokens stay strictly in memory; refresh tokens live solely in HTTP-only cookies scoped to `/api/v1/auth`; logout revokes the session and purges cached API/app-shell responses.

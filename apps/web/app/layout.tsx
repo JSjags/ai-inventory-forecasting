@@ -7,7 +7,7 @@ import "./globals.css";
 
 const syne = Syne({
   subsets: ["latin"],
-  weight: ["600", "700"],
+  weight: ["700", "800"],
   variable: "--font-display",
   display: "swap",
 });
@@ -21,7 +21,7 @@ const workSans = Work_Sans({
 
 const firaCode = Fira_Code({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["500", "600", "700"],
   variable: "--font-mono",
   display: "swap",
 });
@@ -53,8 +53,8 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#1D4ED8" },
-    { media: "(prefers-color-scheme: dark)", color: "#090E1A" },
+    { media: "(prefers-color-scheme: light)", color: "#2553FF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0D1017" },
   ],
 };
 
