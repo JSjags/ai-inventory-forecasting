@@ -15,10 +15,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I want to add and edit products, so that notes can be matched to them.*
 
-- [ ] `GET/POST /products`, `PATCH /products/{id}` per OpenAPI; 409 on duplicate name (case-insensitive); archived products hidden
-- [ ] Opening stock creates the starting `stock_on_hand` and `opening_stock`
-- [ ] `unit_conversions` validated (positive numbers; purchase unit must be in conversions if set)
-- [ ] `expected_weekly_sales` optional (cold start)
+- [x] `GET/POST /products`, `PATCH /products/{id}` per OpenAPI; 409 on duplicate name (case-insensitive); archived products hidden
+- [x] Opening stock creates the starting `stock_on_hand` and `opening_stock`
+- [x] `unit_conversions` validated (positive numbers; purchase unit must be in conversions if set)
+- [x] `expected_weekly_sales` optional (cold start)
 
 ## E03-S2 Stock ledger core
 

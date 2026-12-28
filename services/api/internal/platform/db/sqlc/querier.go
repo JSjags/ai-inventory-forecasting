@@ -9,6 +9,9 @@ import (
 )
 
 type Querier interface {
+	// Product CRUD queries (epic E03-S1, FR2, SECURITY.md S5).
+	// Every query filters by shop_id from the authenticated JWT.
+	CreateProduct(ctx context.Context, arg CreateProductParams) (Product, error)
 	CreateShop(ctx context.Context, arg CreateShopParams) (Shop, error)
 	// Auth, refresh tokens, login lockout, and shop settings queries (epic E02, FR1, NFR4, TR5).
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
@@ -28,6 +31,7 @@ type Querier interface {
 	RevokeAllUserRefreshTokens(ctx context.Context, arg RevokeAllUserRefreshTokensParams) error
 	RevokeRefreshTokenByHash(ctx context.Context, arg RevokeRefreshTokenByHashParams) error
 	RevokeRefreshTokenByID(ctx context.Context, arg RevokeRefreshTokenByIDParams) error
+	UpdateProductForShop(ctx context.Context, arg UpdateProductForShopParams) (Product, error)
 	UpdateShopSettings(ctx context.Context, arg UpdateShopSettingsParams) (Shop, error)
 }
 

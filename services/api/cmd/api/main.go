@@ -18,6 +18,7 @@ import (
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/httpx"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/config"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/products"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
@@ -25,9 +26,10 @@ import (
 )
 
 type routerDeps struct {
-	cfg         config.Config
-	logger      *slog.Logger
-	authHandler *auth.Handler
+	cfg             config.Config
+	logger          *slog.Logger
+	authHandler     *auth.Handler
+	productsHandler *products.Handler
 }
 
 func newRouter(deps routerDeps) http.Handler {
@@ -78,6 +80,11 @@ func newRouter(deps routerDeps) http.Handler {
 				))
 				pr.Get("/shop", deps.authHandler.GetShop)
 				pr.Patch("/shop", deps.authHandler.UpdateShop)
+				if deps.productsHandler != nil {
+					pr.Get("/products", deps.productsHandler.List)
+					pr.Post("/products", deps.productsHandler.Create)
+					pr.Patch("/products/{id}", deps.productsHandler.Update)
+				}
 			})
 		})
 	}
@@ -125,6 +132,7 @@ func main() {
 	}
 
 	var authHandler *auth.Handler
+	var productsHandler *products.Handler
 	if cfg.DatabaseURL != "" {
 		poolCtx, poolCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		pool, poolErr := db.NewPool(poolCtx, cfg.DatabaseURL)
@@ -138,12 +146,14 @@ func main() {
 		store := db.NewStore(pool)
 		authSvc := auth.NewService(store, cfg)
 		authHandler = auth.NewHandler(authSvc, logger)
+		productsSvc := products.NewService(products.NewRepository(store))
+		productsHandler = products.NewHandler(productsSvc, logger)
 	}
 
 	addr := ":" + cfg.APIPort
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler}),
+		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
