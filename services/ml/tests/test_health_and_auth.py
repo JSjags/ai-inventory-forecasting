@@ -27,15 +27,14 @@ def test_tc13_extract_requires_internal_key() -> None:
 
 def test_endpoints_with_valid_key() -> None:
     headers = {"X-Internal-Key": "change-me"}
-    # /extract remains a 501 stub until E07.
-    assert (
-        client.post(
-            "/extract",
-            headers=headers,
-            json={"text": "I don sell 4 pack Peak milk, 2,500 each"},
-        ).status_code
-        == 501
+    # /extract returns 503 when no extractor manifest is staged under MODELS_DIR/extract/ (E07-S4).
+    extract_resp = client.post(
+        "/extract",
+        headers=headers,
+        json={"text": "I don sell 4 pack Peak milk, 2,500 each"},
     )
+    assert extract_resp.status_code == 503
+    assert extract_resp.json() == {"detail": "extraction model not loaded"}
     # /forecast is implemented in E09 and returns 200 for a valid batch.
     forecast_resp = client.post(
         "/forecast",
