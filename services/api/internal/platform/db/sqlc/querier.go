@@ -6,6 +6,8 @@ package sqlc
 
 import (
 	"context"
+
+	"github.com/jackc/pgx/v5/pgtype"
 )
 
 type Querier interface {
@@ -17,7 +19,11 @@ type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	FindShopByUserID(ctx context.Context, userID int64) (Shop, error)
 	FindUserAndShopByIdentifier(ctx context.Context, lower string) (FindUserAndShopByIdentifierRow, error)
+	GetOnOrderQuantityForProduct(ctx context.Context, arg GetOnOrderQuantityForProductParams) (pgtype.Numeric, error)
 	GetProductByIDForShop(ctx context.Context, arg GetProductByIDForShopParams) (Product, error)
+	// Restock recommendation queries (epic E10-S2, FR8, FR10, TR8, TR12, SECURITY.md S5).
+	// Every query scopes by shop_id (directly or via JOIN products ON p.shop_id = $1).
+	GetRecommendationForShop(ctx context.Context, arg GetRecommendationForShopParams) (GetRecommendationForShopRow, error)
 	GetRefreshTokenByHashForUpdate(ctx context.Context, tokenHash []byte) (RefreshToken, error)
 	// Core tenant-scoped queries (E01-S3, SECURITY.md S5, DATA_MODEL.md invariants 3 & 5).
 	// Every query on a tenant table requires shop_id from the authenticated JWT.
@@ -26,7 +32,13 @@ type Querier interface {
 	InsertRefreshToken(ctx context.Context, arg InsertRefreshTokenParams) error
 	InsertStockAdjustment(ctx context.Context, arg InsertStockAdjustmentParams) (StockAdjustment, error)
 	InsertTransaction(ctx context.Context, arg InsertTransactionParams) (Transaction, error)
+	ListDailySalesForProduct(ctx context.Context, arg ListDailySalesForProductParams) ([]ListDailySalesForProductRow, error)
+	ListLatestForecastsForProduct(ctx context.Context, arg ListLatestForecastsForProductParams) ([]ListLatestForecastsForProductRow, error)
+	// Computes actual - predicted for one-day-ahead forecasts (target_date = made_on + 1) over recent days.
+	ListOneDayAheadForecastErrorsForProduct(ctx context.Context, arg ListOneDayAheadForecastErrorsForProductParams) ([]ListOneDayAheadForecastErrorsForProductRow, error)
+	ListOpenRecommendationsForShop(ctx context.Context, shopID int64) ([]ListOpenRecommendationsForShopRow, error)
 	ListProductsByShop(ctx context.Context, shopID int64) ([]Product, error)
+	ListRecentActualLeadDaysForProduct(ctx context.Context, arg ListRecentActualLeadDaysForProductParams) ([]pgtype.Int4, error)
 	ListRecentFailedLoginAttempts(ctx context.Context, arg ListRecentFailedLoginAttemptsParams) ([]ListRecentFailedLoginAttemptsRow, error)
 	ListTransactionsForShop(ctx context.Context, arg ListTransactionsForShopParams) ([]Transaction, error)
 	// Stock ledger queries (epic E03-S2 & E03-S3, FR6, TR1, TR11, SECURITY.md S5).
@@ -40,7 +52,9 @@ type Querier interface {
 	RevokeRefreshTokenByID(ctx context.Context, arg RevokeRefreshTokenByIDParams) error
 	UpdateProductForShop(ctx context.Context, arg UpdateProductForShopParams) (Product, error)
 	UpdateProductStockOnHand(ctx context.Context, arg UpdateProductStockOnHandParams) (Product, error)
+	UpdateRecommendationStatusForShop(ctx context.Context, arg UpdateRecommendationStatusForShopParams) (UpdateRecommendationStatusForShopRow, error)
 	UpdateShopSettings(ctx context.Context, arg UpdateShopSettingsParams) (Shop, error)
+	UpsertPendingRecommendation(ctx context.Context, arg UpsertPendingRecommendationParams) (RestockRecommendation, error)
 }
 
 var _ Querier = (*Queries)(nil)

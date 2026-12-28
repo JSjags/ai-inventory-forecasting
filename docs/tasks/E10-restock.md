@@ -23,10 +23,10 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As a trader, I want advice that learns my supplier's real lead time and lets me act on it.*
 
-- [ ] `PATCH /recommendations/{id}` supports ordered (stores `ordered_on`), received (stores `received_on`, `actual_lead_days` generated), dismissed (FR10)
-- [ ] After three actual lead times, L = ceil(max(entered, mean of last 3)) (TR8)
-- [ ] One pending and one ordered row per product; on-order quantity counts toward stock position
-- [ ] Recommendation runs nightly and after each confirmed sale (TR12); the message 'Buy 4 cartons of Peak milk (about ₦120,000)' is built server-side
+- [x] `PATCH /recommendations/{id}` supports ordered (stores `ordered_on`), received (stores `received_on`, `actual_lead_days` generated), dismissed (FR10)
+- [x] After three actual lead times, L = ceil(max(entered, mean of last 3)) (TR8)
+- [x] One pending and one ordered row per product; on-order quantity counts toward stock position
+- [x] Recommendation runs nightly and after each confirmed sale (TR12); the message 'Buy 4 cartons of Peak milk (about ₦120,000)' is built server-side
 
 ## E10-S3 Python simulator
 

@@ -19,6 +19,7 @@ import (
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/config"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/products"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/restock"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/stock"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -32,6 +33,7 @@ type routerDeps struct {
 	authHandler     *auth.Handler
 	productsHandler *products.Handler
 	stockHandler    *stock.Handler
+	restockHandler  *restock.Handler
 }
 
 func newRouter(deps routerDeps) http.Handler {
@@ -91,6 +93,9 @@ func newRouter(deps routerDeps) http.Handler {
 					pr.Post("/stock-adjustments", deps.stockHandler.CreateAdjustment)
 					pr.Get("/transactions", deps.stockHandler.ListTransactions)
 				}
+				if deps.restockHandler != nil {
+					pr.Patch("/recommendations/{id}", deps.restockHandler.Update)
+				}
 			})
 		})
 	}
@@ -140,6 +145,7 @@ func main() {
 	var authHandler *auth.Handler
 	var productsHandler *products.Handler
 	var stockHandler *stock.Handler
+	var restockHandler *restock.Handler
 	if cfg.DatabaseURL != "" {
 		poolCtx, poolCancel := context.WithTimeout(context.Background(), 15*time.Second)
 		pool, poolErr := db.NewPool(poolCtx, cfg.DatabaseURL)
@@ -157,12 +163,14 @@ func main() {
 		productsHandler = products.NewHandler(productsSvc, logger)
 		stockSvc := stock.NewService(stock.NewRepository(store))
 		stockHandler = stock.NewHandler(stockSvc, logger)
+		restockSvc := restock.NewService(restock.NewRepository(store))
+		restockHandler = restock.NewHandler(restockSvc, logger)
 	}
 
 	addr := ":" + cfg.APIPort
 	srv := &http.Server{
 		Addr:              addr,
-		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler, stockHandler: stockHandler}),
+		Handler:           newRouter(routerDeps{cfg: cfg, logger: logger, authHandler: authHandler, productsHandler: productsHandler, stockHandler: stockHandler, restockHandler: restockHandler}),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
