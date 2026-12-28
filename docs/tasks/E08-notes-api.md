@@ -30,9 +30,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the system, I turn spans into numbers, units and a product.*
 
-- [ ] `internal/notes/parse`: '2.5k' to 2500, 'half' to 0.5, 'two thousand five hundred' to 2500, 'N10,000'/'₦10k'/'10k naira' to amount; table-driven tests with Pidgin and English examples
-- [ ] Unit mapping to a standard list; missing total or unit price derived from other fields; missing price filled from `selling_price` and marked `needs_check` (TC4)
-- [ ] Fuzzy match on name and aliases returns best product above a threshold or none (TC3); threshold in config
+- [x] `internal/notes/parse`: '2.5k' to 2500, 'half' to 0.5, 'two thousand five hundred' to 2500, 'N10,000'/'₦10k'/'10k naira' to amount; table-driven tests with Pidgin and English examples
+- [x] Unit mapping to a standard list; missing total or unit price derived from other fields; missing price filled from `selling_price` and marked `needs_check` (TC4)
+- [x] Fuzzy match on name and aliases returns best product above a threshold or none (TC3); threshold in config
 
 ## E08-S4 Confirm
 
