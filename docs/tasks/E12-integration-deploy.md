@@ -21,15 +21,15 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I need a seeded shop for sessions.*
 
-- [ ] `make seed-demo` creates a demo trader and shop, 8-12 products with sensible margins, and 8+ weeks of plausible sales so recommendations and forecasts show (OPEN_QUESTIONS B6, B12)
-- [ ] `make smoke` checks health, login, one note, dashboard and restock list
+- [x] `make seed-demo` creates a demo trader and shop, 8-12 products with sensible margins, and 8+ weeks of plausible sales so recommendations and forecasts show (OPEN_QUESTIONS B6, B12)
+- [x] `make smoke` checks health, login, one note, dashboard and restock list
 
 ## E12-S3 Deployment
 
 *As the researcher, I need participants to reach the app over HTTPS.*
 
 - [ ] Decide the host per DEPLOYMENT.md and record it (ADR-016 addendum); web, API and DB reachable over HTTPS; ML service key-protected
-- [ ] `.github/workflows/nightly.yml` (if a sleeping host) calls `/internal/jobs/nightly`
+- [x] `.github/workflows/nightly.yml` (if a sleeping host) calls `/internal/jobs/nightly`
 - [ ] Fallback verified: full stack on a laptop plus tunnel
 
 ## E12-S4 Non-functional checks

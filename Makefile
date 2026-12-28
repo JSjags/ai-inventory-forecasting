@@ -101,10 +101,11 @@ fetch-models: ## fetch released model folders into services/ml/models (E05/E07)
 	@echo "Not implemented yet: epic E05/E07"; exit 1
 report: ## rebuild all Chapter 4 tables and figures from saved CSVs (E14)
 	@echo "Not implemented yet: epic E14"; exit 1
-seed-demo: ## seed the demo shop for usability sessions (E12)
-	@echo "Not implemented yet: epic E12"; exit 1
-smoke: ## health, login, one note, dashboard (E12)
-	@echo "Not implemented yet: epic E12"; exit 1
+seed-demo: ## seed the demo shop for usability sessions (E12-S2)
+	@DB_URL="$$(bash scripts/db_url.sh)"; \
+	cd services/api && DATABASE_URL="$$DB_URL" ML_MODE="$${ML_MODE:-mock}" go run ./cmd/seed-demo
+smoke: ## health, login, one note, dashboard and restock list (E12-S2)
+	bash scripts/smoke.sh
 
 clean: ## remove build and cache folders
 	rm -rf apps/web/.next apps/web/node_modules $(ML_VENV) services/api/bin

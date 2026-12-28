@@ -1,0 +1,26 @@
+# External cron trigger for sleeping hosts (ADR-012, E12-S3, docs/DEPLOYMENT.md).
+# Runs at 01:00 UTC = 02:00 Africa/Lagos (UTC+1, OPEN_QUESTIONS B8).
+# Configure repository secrets: API_BASE_URL (https://...) and INTERNAL_API_KEY.
+name: nightly-forecast-job
+
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+
+jobs:
+  trigger-nightly:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger POST /internal/jobs/nightly
+        env:
+          API_BASE_URL: ${{ secrets.API_BASE_URL }}
+          INTERNAL_API_KEY: ${{ secrets.INTERNAL_API_KEY }}
+        run: |
+          if [ -z "$API_BASE_URL" ] || [ -z "$INTERNAL_API_KEY" ]; then
+            echo "Skipping: API_BASE_URL and INTERNAL_API_KEY secrets are not configured yet."
+            exit 0
+          fi
+          curl --fail-with-body --silent --show-error \
+            -X POST "${API_BASE_URL%/}/internal/jobs/nightly" \
+            -H "X-Internal-Key: ${INTERNAL_API_KEY}"
