@@ -29,6 +29,7 @@ import {
   type NoteType,
 } from "@/lib/notes/helpers";
 import { AlertBanner } from "./AlertBanner";
+import { CustomSelect } from "./CustomSelect";
 import { ProductFormModal } from "./ProductFormModal";
 
 export interface NoteConfirmCardProps {
@@ -690,38 +691,26 @@ export function NoteConfirmCard({
                       ) : null}
 
                       <div className="product-picker-row">
-                        <select
+                        <CustomSelect
                           id={`draft-product-${row.rowId}`}
-                          className={
-                            productNeedsCheck
-                              ? "select input--check"
-                              : "select"
-                          }
+                          hasWarning={productNeedsCheck}
+                          placeholder="Select a product..."
                           value={
                             row.product_id !== null
                               ? String(row.product_id)
                               : ""
                           }
-                          onChange={(e) =>
-                            handleSelectProduct(row.rowId, e.target.value)
-                          }
+                          onChange={(val) => handleSelectProduct(row.rowId, val)}
                           disabled={confirmMutation.isPending}
-                        >
-                          <option value="">Select a product...</option>
-                          {products.map((product) => (
-                            <option
-                              key={String(product.product_id)}
-                              value={String(product.product_id)}
-                            >
-                              {product.name ?? "Unnamed"} (
-                              {formatQuantity(
-                                product.stock_on_hand ?? 0,
-                                product.unit,
-                              )}{" "}
-                              in stock)
-                            </option>
-                          ))}
-                        </select>
+                          options={products.map((product) => ({
+                            value: String(product.product_id),
+                            label: product.name ?? "Unnamed",
+                            badge: `${formatQuantity(
+                              product.stock_on_hand ?? 0,
+                              product.unit,
+                            )} in stock`,
+                          }))}
+                        />
 
                         <button
                           type="button"

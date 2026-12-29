@@ -9,6 +9,7 @@ import { formatApiError } from "@/lib/api/errors";
 import { AlertBanner } from "./AlertBanner";
 import { AuthLayoutShell } from "./AuthLayoutShell";
 import { useAuth } from "./AuthProvider";
+import { CustomSelect } from "./CustomSelect";
 
 const registerSchema = z
   .object({
@@ -271,19 +272,29 @@ export function RegisterForm() {
             <label htmlFor="reg-lang" className="field-label">
               Note language
             </label>
-            <select
+            <CustomSelect
               id="reg-lang"
               name="preferred_language"
               value={preferredLanguage}
-              onChange={(e) =>
-                setPreferredLanguage(e.target.value === "pcm" ? "pcm" : "en")
+              onChange={(val) =>
+                setPreferredLanguage(val === "pcm" ? "pcm" : "en")
               }
-              className="select"
               disabled={submitting}
-            >
-              <option value="en">English</option>
-              <option value="pcm">Nigerian Pidgin</option>
-            </select>
+              options={[
+                {
+                  value: "en",
+                  label: "English",
+                  hint: "Standard English shop notes",
+                  badge: "EN",
+                },
+                {
+                  value: "pcm",
+                  label: "Nigerian Pidgin",
+                  hint: "Pidgin & mixed English notes",
+                  badge: "PCM",
+                },
+              ]}
+            />
           </div>
 
           <div className="field">

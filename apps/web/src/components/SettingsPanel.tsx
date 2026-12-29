@@ -11,6 +11,7 @@ import type { ThemePreference } from "@/lib/theme";
 import { AlertBanner } from "./AlertBanner";
 import { SHOP_QUERY_KEY, useAuth } from "./AuthProvider";
 import { ConfirmModal } from "./ConfirmModal";
+import { CustomSelect } from "./CustomSelect";
 import { SettingsFormSkeleton } from "./Skeletons";
 import { useTheme } from "./ThemeProvider";
 
@@ -144,22 +145,20 @@ function ShopRestockForm({ shop }: { shop: Shop }) {
           <label htmlFor="shop-service-level" className="field-label">
             Service level (safety stock)
           </label>
-          <select
+          <CustomSelect
             id="shop-service-level"
-            className="select"
             value={String(serviceLevel)}
-            onChange={(e) => {
-              setServiceLevel(parseServiceLevel(e.target.value));
+            onChange={(val) => {
+              setServiceLevel(parseServiceLevel(val));
               setSavedMessage(null);
             }}
             disabled={mutation.isPending}
-          >
-            {SERVICE_LEVEL_OPTIONS.map((option) => (
-              <option key={option.value} value={String(option.value)}>
-                {option.label} — {option.hint}
-              </option>
-            ))}
-          </select>
+            options={SERVICE_LEVEL_OPTIONS.map((option) => ({
+              value: String(option.value),
+              label: option.label,
+              hint: option.hint,
+            }))}
+          />
           <p className="field-hint">
             Higher service levels hold extra buffer stock to avoid running out.
           </p>
