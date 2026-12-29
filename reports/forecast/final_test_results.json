@@ -1,0 +1,326 @@
+{
+  "comparison": {
+    "alpha": 0.05,
+    "baseline": "seasonal_naive",
+    "csv_path": "/Volumes/Mac Storage/Projects/miva/ai-inventory-forecasting/reports/forecast/test_comparison.csv",
+    "json_path": "/Volumes/Mac Storage/Projects/miva/ai-inventory-forecasting/reports/forecast/test_comparison.json",
+    "models": {
+      "lightgbm": {
+        "beats_baseline_both": true,
+        "by_family": {
+          "BEVERAGES": {
+            "mae": 18.552234961598266,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4116,
+            "rmse": 32.899029847907634
+          },
+          "BREAD/BAKERY": {
+            "mae": 9.009141242783356,
+            "n_closed_excluded": 0,
+            "n_evaluated": 392,
+            "rmse": 13.228758589627837
+          },
+          "CLEANING": {
+            "mae": 19.335556372533784,
+            "n_closed_excluded": 0,
+            "n_evaluated": 490,
+            "rmse": 26.15450572075418
+          },
+          "DAIRY": {
+            "mae": 13.240918606909348,
+            "n_closed_excluded": 0,
+            "n_evaluated": 196,
+            "rmse": 18.069858669534103
+          },
+          "GROCERY I": {
+            "mae": 11.950703177173386,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4312,
+            "rmse": 33.80650092896365
+          },
+          "PERSONAL CARE": {
+            "mae": 6.657663912664848,
+            "n_closed_excluded": 0,
+            "n_evaluated": 294,
+            "rmse": 8.639505062190782
+          }
+        },
+        "horizon_bands": {
+          "horizon_1_7": {
+            "mae": 14.542890791326856,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4900,
+            "rmse": 31.0979429283334
+          },
+          "horizon_8_14": {
+            "mae": 15.14098888804058,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4900,
+            "rmse": 32.369241023466316
+          }
+        },
+        "infer_seconds": 0.126,
+        "mae": 14.841939839683716,
+        "mae_vs_baseline_pct": -24.98581190682708,
+        "model": "lightgbm",
+        "n_closed_excluded": 0,
+        "n_evaluated": 9800,
+        "rank": 1,
+        "rmse": 31.739957615040506,
+        "rmse_vs_baseline_pct": -25.725162511296578,
+        "train_seconds": 24.0282,
+        "wilcoxon": {
+          "alpha": 0.05,
+          "method": "scipy",
+          "n_nonzero": 100,
+          "n_pairs": 100,
+          "p_value": 5.816713162471362e-17,
+          "significant": true,
+          "statistic": 91.0
+        },
+        "wilcoxon_p_value": 5.816713162471362e-17,
+        "wilcoxon_significant": true,
+        "wilcoxon_statistic": 91.0
+      },
+      "prophet": {
+        "beats_baseline_both": true,
+        "by_family": {
+          "BEVERAGES": {
+            "mae": 22.163629979863995,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4116,
+            "rmse": 37.047199584271056
+          },
+          "BREAD/BAKERY": {
+            "mae": 10.87420821133845,
+            "n_closed_excluded": 0,
+            "n_evaluated": 392,
+            "rmse": 15.069198407782263
+          },
+          "CLEANING": {
+            "mae": 21.23447256526,
+            "n_closed_excluded": 0,
+            "n_evaluated": 490,
+            "rmse": 29.343383627557085
+          },
+          "DAIRY": {
+            "mae": 13.428242461845917,
+            "n_closed_excluded": 0,
+            "n_evaluated": 196,
+            "rmse": 18.559701221628718
+          },
+          "GROCERY I": {
+            "mae": 13.442131215819114,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4312,
+            "rmse": 35.33106642802927
+          },
+          "PERSONAL CARE": {
+            "mae": 10.185038446858316,
+            "n_closed_excluded": 0,
+            "n_evaluated": 294,
+            "rmse": 12.434847806625978
+          }
+        },
+        "horizon_bands": {
+          "horizon_1_7": {
+            "mae": 16.748027961730404,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4900,
+            "rmse": 33.54523891221138
+          },
+          "horizon_8_14": {
+            "mae": 17.840112609994584,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4900,
+            "rmse": 35.40379627217836
+          }
+        },
+        "infer_seconds": 0.0,
+        "mae": 17.294070285862492,
+        "mae_vs_baseline_pct": -12.592244994042007,
+        "model": "prophet",
+        "n_closed_excluded": 0,
+        "n_evaluated": 9800,
+        "rank": 2,
+        "rmse": 34.48703991472196,
+        "rmse_vs_baseline_pct": -19.29670114245573,
+        "train_seconds": 242.4029,
+        "wilcoxon": {
+          "alpha": 0.05,
+          "method": "scipy",
+          "n_nonzero": 100,
+          "n_pairs": 100,
+          "p_value": 3.418833474830967e-08,
+          "significant": true,
+          "statistic": 920.0
+        },
+        "wilcoxon_p_value": 3.418833474830967e-08,
+        "wilcoxon_significant": true,
+        "wilcoxon_statistic": 920.0
+      },
+      "seasonal_naive": {
+        "beats_baseline_both": false,
+        "by_family": {
+          "BEVERAGES": {
+            "mae": 24.143828960155492,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4116,
+            "rmse": 42.32268217667441
+          },
+          "BREAD/BAKERY": {
+            "mae": 12.47704081632653,
+            "n_closed_excluded": 0,
+            "n_evaluated": 392,
+            "rmse": 17.675288295429034
+          },
+          "CLEANING": {
+            "mae": 26.387755102040817,
+            "n_closed_excluded": 0,
+            "n_evaluated": 490,
+            "rmse": 37.29627655541447
+          },
+          "DAIRY": {
+            "mae": 16.770408163265305,
+            "n_closed_excluded": 0,
+            "n_evaluated": 196,
+            "rmse": 22.871981790400415
+          },
+          "GROCERY I": {
+            "mae": 16.37082560296846,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4312,
+            "rmse": 47.11314244554931
+          },
+          "PERSONAL CARE": {
+            "mae": 9.60204081632653,
+            "n_closed_excluded": 0,
+            "n_evaluated": 294,
+            "rmse": 12.459048565458865
+          }
+        },
+        "horizon_bands": {
+          "horizon_1_7": {
+            "mae": 19.354285714285716,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4900,
+            "rmse": 42.216159010888866
+          },
+          "horizon_8_14": {
+            "mae": 20.21673469387755,
+            "n_closed_excluded": 0,
+            "n_evaluated": 4900,
+            "rmse": 43.24390720325907
+          }
+        },
+        "infer_seconds": 0.1796,
+        "mae": 19.785510204081632,
+        "mae_vs_baseline_pct": 0.0,
+        "model": "seasonal_naive",
+        "n_closed_excluded": 0,
+        "n_evaluated": 9800,
+        "rank": 3,
+        "rmse": 42.73312293664444,
+        "rmse_vs_baseline_pct": 0.0,
+        "train_seconds": 0.0,
+        "wilcoxon": null,
+        "wilcoxon_p_value": null,
+        "wilcoxon_significant": null,
+        "wilcoxon_statistic": null
+      }
+    },
+    "ranking": [
+      {
+        "beats_baseline_both": true,
+        "infer_seconds": 0.126,
+        "mae": 14.841939839683716,
+        "mae_vs_baseline_pct": -24.98581190682708,
+        "model": "lightgbm",
+        "n_closed_excluded": 0,
+        "n_evaluated": 9800,
+        "rank": 1,
+        "rmse": 31.739957615040506,
+        "rmse_vs_baseline_pct": -25.725162511296578,
+        "train_seconds": 24.0282,
+        "wilcoxon_p_value": 5.816713162471362e-17,
+        "wilcoxon_significant": true,
+        "wilcoxon_statistic": 91.0
+      },
+      {
+        "beats_baseline_both": true,
+        "infer_seconds": 0.0,
+        "mae": 17.294070285862492,
+        "mae_vs_baseline_pct": -12.592244994042007,
+        "model": "prophet",
+        "n_closed_excluded": 0,
+        "n_evaluated": 9800,
+        "rank": 2,
+        "rmse": 34.48703991472196,
+        "rmse_vs_baseline_pct": -19.29670114245573,
+        "train_seconds": 242.4029,
+        "wilcoxon_p_value": 3.418833474830967e-08,
+        "wilcoxon_significant": true,
+        "wilcoxon_statistic": 920.0
+      },
+      {
+        "beats_baseline_both": false,
+        "infer_seconds": 0.1796,
+        "mae": 19.785510204081632,
+        "mae_vs_baseline_pct": 0.0,
+        "model": "seasonal_naive",
+        "n_closed_excluded": 0,
+        "n_evaluated": 9800,
+        "rank": 3,
+        "rmse": 42.73312293664444,
+        "rmse_vs_baseline_pct": 0.0,
+        "train_seconds": 0.0,
+        "wilcoxon_p_value": null,
+        "wilcoxon_significant": null,
+        "wilcoxon_statistic": null
+      }
+    ],
+    "winner": "lightgbm",
+    "winner_beats_baseline": true,
+    "winner_reason": "lightgbm achieved the lowest MAE (14.8419) while beating seasonal_naive on both MAE and RMSE."
+  },
+  "data_hash": "a953711262a4495f3b3713449df810cab6aeddd3bfbfb0e187831f59381d0391",
+  "date_ranges": {
+    "test": [
+      "2017-06-16",
+      "2017-08-15"
+    ],
+    "test_origins": [
+      "2017-06-15",
+      "2017-06-22",
+      "2017-06-29",
+      "2017-07-06",
+      "2017-07-13",
+      "2017-07-20",
+      "2017-07-27"
+    ],
+    "train_val_refit": [
+      "2015-01-01",
+      "2017-06-15"
+    ]
+  },
+  "evaluated_at": "2026-12-29T17:01:58Z",
+  "forced_override": false,
+  "git_commit": "14d479eb0e7e88de41f532755f593cfb497b27f2",
+  "library_versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "prophet": "1.6.0",
+    "pyarrow": "22.0.0",
+    "python": "3.12.16",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "pipeline": "pipelines.forecasting.final_eval",
+  "release_dir": "/Volumes/Mac Storage/Projects/miva/ai-inventory-forecasting/services/ml/models/forecast/v1",
+  "seed": 42,
+  "split": "test",
+  "winner": "lightgbm",
+  "winner_beats_baseline": true,
+  "winner_reason": "lightgbm achieved the lowest MAE (14.8419) while beating seasonal_naive on both MAE and RMSE."
+}

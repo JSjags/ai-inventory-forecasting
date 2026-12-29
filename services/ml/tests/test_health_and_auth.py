@@ -1,3 +1,6 @@
+from pathlib import Path
+
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -5,7 +8,8 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_health_ok() -> None:
+def test_health_ok(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("MODELS_DIR", str(tmp_path))
     r = client.get("/health")
     assert r.status_code == 200
     assert r.json() == {"status": "ok", "models": {}}

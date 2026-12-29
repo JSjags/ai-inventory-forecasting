@@ -241,8 +241,11 @@ def _split_groups_deterministic(
     rng = random.Random(seed)  # noqa: S311 - deterministic experiment split RNG
     tie_breaker = {gid: rng.random() for gid in group_ids}
 
-    # Try StratifiedGroupKFold when scikit-learn is installed and >= 20 groups exist
-    if len(group_ids) >= 20:
+    # Try StratifiedGroupKFold when scikit-learn is installed, enough groups exist
+    # to populate 20 balanced folds cleanly, and every stratum has >= 20 members.
+    stratum_totals_pre = Counter(_stratum_key(n) for n in notes)
+    min_stratum_size = min(stratum_totals_pre.values()) if stratum_totals_pre else 0
+    if len(group_ids) >= 40 and min_stratum_size >= 20:
         try:
             from sklearn.model_selection import (  # type: ignore[import-not-found]
                 StratifiedGroupKFold,
@@ -255,7 +258,7 @@ def _split_groups_deterministic(
             fold_indices: list[list[int]] = [
                 list(test_idx) for _, test_idx in sgkf.split(notes, y_strata, g_labels)
             ]
-            # Order folds by size and assign 3 to val, 3 to test, 14 to train
+            # Assign 3 folds to val, 3 to test, 14 to train
             val_idx = [i for fold in fold_indices[:3] for i in fold]
             test_idx = [i for fold in fold_indices[3:6] for i in fold]
             train_idx = [i for fold in fold_indices[6:] for i in fold]

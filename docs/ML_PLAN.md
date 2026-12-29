@@ -124,3 +124,16 @@ services/ml/models/
 | AfroXLMR late | build PWA and Go API against the `/extract` contract; use manual form in demos; report best model reached |
 | Tuning too slow | smaller grids |
 | Forecast service fails | seasonal naive in Go |
+
+## 9. Recorded Favorita Results (E04, E05, E10 — 29 Dec 2026)
+
+- **Subset (`services/ml/data/processed/subset_report.json`):** Store `43` (median-sales store), `100` items across all 6 families (`GROCERY I`, `BEVERAGES`, `CLEANING`, `PERSONAL CARE`, `DAIRY`, `BREAD/BAKERY`), `95,800` daily rows (`2015-01-01..2017-08-15`), `7.42%` zero-sales days.
+- **Validation (`2017-04-16..2017-06-15`, 9,800 item-days):** Seasonal Naive MAE `19.0508` / RMSE `36.0320`; Prophet MAE `15.0906` / RMSE `26.9520`; LightGBM MAE `14.2563` / RMSE `25.2781`.
+- **One-shot Held-Out Test (`2017-06-16..2017-08-15`, `reports/forecast/final_test_results.json`):**
+  - **LightGBM (`lightgbm-v1`, deployed winner):** MAE `14.8419` (**-24.99%**), RMSE `31.7400` (**-25.73%**), Wilcoxon `p = 5.82e-17` (beats baseline on both MAE and RMSE across all 6 product families and both 1–7 and 8–14 day horizon bands).
+  - **Prophet:** MAE `17.2941` (-12.59%), RMSE `34.4870` (-19.30%), Wilcoxon `p = 3.42e-08`.
+  - **Seasonal Naive (Eq 2.6, m=7):** MAE `19.7855`, RMSE `42.7331`.
+- **100-Item Restock Simulation (`reports/simulation/summary.json`, 61,000 item-days):**
+  - **Base (`L=2, R=7, z=1.65`):** Module achieves `99.09%` fill rate (`0.66%` stockout) with `21.8%` less average stock (`267.8` vs `342.3`) and `29.6%` fewer orders (`5.35` vs `7.60`/item) than naive S7 (`99.63%` fill).
+  - **Long lead time (`L=5, R=7, z=1.65`):** Module beats naive S7 on fill rate (`98.53%` vs `97.68%`), cuts stockout days by `43.6%` (`75` vs `133`), and places `20.2%` fewer orders (`5.98` vs `7.49`/item).
+  - **Censored-demand sensitivity (`A12`):** Policy ranking unchanged (`99.03%` vs `99.63%` fill rate; `267.0` vs `340.9` avg stock).

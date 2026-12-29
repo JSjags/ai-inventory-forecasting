@@ -17,7 +17,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 - [x] Feature builder per thesis 3.5.4 (lags 1/7/14/28; rolling mean+std 7/14/28; calendar; promotion; holiday; item; horizon 1..14)
 - [x] Grid: leaves {15,31,63} x lr {0.03,0.05,0.1} x min rows {20,50} x feature fraction {0.8,1.0} x loss {regression, tweedie}; up to 2,000 trees, early stopping 100 rounds on validation MAE; deterministic on; seed 42 (A9)
-- [ ] Best setting by validation MAE, RMSE for ties; saved with `save_model`
+- [x] Best setting by validation MAE, RMSE for ties; saved with `save_model` (val MAE `14.2563`, RMSE `25.2781`; `tweedie`, `num_leaves=15`, `lr=0.03`, `min_child_samples=20`, `feature_fraction=0.8`, `best_iteration=1682`)
 
 ## E05-S2 Prophet per item
 
@@ -25,16 +25,16 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 - [x] Weekly and yearly seasonality; Ecuadorian holidays from `holidays_events`; promotion regressor; negatives clipped to 0
 - [x] Grid changepoint_prior_scale {0.01,0.05,0.1,0.5} x seasonality_prior_scale {1,5,10}; parallel over items; smaller grid fallback documented if too slow
-- [ ] Saved with `model_to_json` per item
+- [x] Saved with `model_to_json` per item (100 per-item models; val MAE `15.0906`, RMSE `26.9520`)
 
 ## E05-S3 Selection and test evaluation (once)
 
 *As the researcher, I want one final comparison on the test period, so that Objective 2 can be answered.*
 
-- [ ] Refit chosen settings on train+validation; evaluate once on test via rolling origin through the guarded `final_eval`
-- [ ] Tables: MAE and RMSE per model; by horizon band (1-7, 8-14); by product family; Wilcoxon signed-rank on per-item MAE at 5%
-- [ ] Deployed model = lowest test MAE among models beating the baseline on **both** MAE and RMSE; if none beats the baseline, say so (thesis 3.9) and deploy seasonal naive
-- [ ] Release folder `models/forecast/v1/` with `manifest.json` (version, date ranges, scores, library versions, git commit)
+- [x] Refit chosen settings on train+validation; evaluate once on test via rolling origin through the guarded `final_eval` (`reports/forecast/final_test_results.json`)
+- [x] Tables: MAE and RMSE per model; by horizon band (1-7, 8-14); by product family; Wilcoxon signed-rank on per-item MAE at 5% (`p = 5.82e-17` for LightGBM vs seasonal naive)
+- [x] Deployed model = lowest test MAE among models beating the baseline on **both** MAE and RMSE (`lightgbm`: test MAE `14.8419` [-25.0%], RMSE `31.7400` [-25.7%] vs seasonal naive `19.7855` / `42.7331`)
+- [x] Release folder `models/forecast/v1/` with `manifest.json` (version `lightgbm-v1`, date ranges, scores, library versions, git commit)
 
 ## Docs to update when this epic changes anything
 

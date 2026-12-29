@@ -1,0 +1,4 @@
+model,mae,rmse,n_evaluated,n_closed_excluded,mae_vs_baseline_pct,rmse_vs_baseline_pct,beats_baseline_both,wilcoxon_statistic,wilcoxon_p_value,wilcoxon_significant,train_seconds,infer_seconds,rank
+lightgbm,14.841939839683716,31.739957615040506,9800,0,-24.98581190682708,-25.725162511296578,True,91.0,5.816713162471362e-17,True,24.0282,0.126,1
+prophet,17.294070285862492,34.48703991472196,9800,0,-12.592244994042007,-19.29670114245573,True,920.0,3.418833474830967e-08,True,242.4029,0.0,2
+seasonal_naive,19.785510204081632,42.73312293664444,9800,0,0.0,0.0,False,,,,0.0,0.1796,3

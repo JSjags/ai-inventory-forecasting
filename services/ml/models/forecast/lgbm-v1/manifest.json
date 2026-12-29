@@ -1,0 +1,49 @@
+{
+  "artifact_file": "lightgbm.txt",
+  "best_iteration": 1682,
+  "best_params": {
+    "feature_fraction": 0.8,
+    "learning_rate": 0.03,
+    "min_child_samples": 20,
+    "num_leaves": 15,
+    "objective": "tweedie"
+  },
+  "data_hash": "a953711262a4495f3b3713449df810cab6aeddd3bfbfb0e187831f59381d0391",
+  "date_ranges": {
+    "train": [
+      "2015-01-01",
+      "2017-04-15"
+    ],
+    "val": [
+      "2017-04-16",
+      "2017-06-15"
+    ],
+    "val_origins": [
+      "2017-04-15",
+      "2017-04-22",
+      "2017-04-29",
+      "2017-05-06",
+      "2017-05-13",
+      "2017-05-20",
+      "2017-05-27"
+    ]
+  },
+  "git_commit": "14d479eb0e7e88de41f532755f593cfb497b27f2",
+  "library_versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "prophet": "1.6.0",
+    "pyarrow": "22.0.0",
+    "python": "3.12.16",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "model_name": "lightgbm",
+  "model_version": "lgbm-v1",
+  "seed": 42,
+  "trained_at": "2026-12-29T16:27:58Z",
+  "val_mae": 14.256301253907994,
+  "val_rmse": 25.27811062266972,
+  "version": "lgbm-v1"
+}

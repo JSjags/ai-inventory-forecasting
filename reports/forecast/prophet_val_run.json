@@ -1,0 +1,471 @@
+{
+  "data_hash": "a953711262a4495f3b3713449df810cab6aeddd3bfbfb0e187831f59381d0391",
+  "date_ranges": {
+    "train": [
+      "2015-01-01",
+      "2017-04-15"
+    ],
+    "val": [
+      "2017-04-16",
+      "2017-06-15"
+    ],
+    "val_origins": [
+      "2017-04-15",
+      "2017-04-22",
+      "2017-04-29",
+      "2017-05-06",
+      "2017-05-13",
+      "2017-05-20",
+      "2017-05-27"
+    ]
+  },
+  "git_commit": "14d479eb0e7e88de41f532755f593cfb497b27f2",
+  "item_count": 100,
+  "library_versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "prophet": "1.6.0",
+    "pyarrow": "22.0.0",
+    "python": "3.12.16",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "model": "prophet",
+  "model_dir": "/Volumes/Mac Storage/Projects/miva/ai-inventory-forecasting/services/ml/models/forecast/prophet-v1",
+  "model_version": "prophet-v1",
+  "pipeline": "pipelines.forecasting.train_prophet",
+  "predictions_csv": "/Volumes/Mac Storage/Projects/miva/ai-inventory-forecasting/reports/forecast/prophet_val_predictions.csv",
+  "run_id": "e05_prophet_val_seed42",
+  "scores": {
+    "horizon_1_7": {
+      "mae": 14.966445046566182,
+      "n_closed_excluded": 0,
+      "n_evaluated": 4900,
+      "rmse": 26.86732822151458
+    },
+    "horizon_8_14": {
+      "mae": 15.21475070853527,
+      "n_closed_excluded": 0,
+      "n_evaluated": 4900,
+      "rmse": 27.0363484429641
+    },
+    "n_closed_excluded": 0,
+    "n_evaluated": 9800,
+    "val_mae": 15.090597877550724,
+    "val_rmse": 26.951970826749953
+  },
+  "seed": 42,
+  "settings": {
+    "best_params_by_item": {
+      "1012473": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1037857": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1047679": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1047681": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1047685": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1047695": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "1047733": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1047735": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1047743": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "1047772": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1047773": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1047774": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1047775": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 5.0
+      },
+      "1047790": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 10.0
+      },
+      "1052563": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 1.0
+      },
+      "1057033": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 5.0
+      },
+      "1066901": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1071928": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1074327": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 1.0
+      },
+      "1080021": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 1.0
+      },
+      "1084881": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1109325": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 5.0
+      },
+      "1114566": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1114754": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1143685": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1146786": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1146801": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "1146802": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 10.0
+      },
+      "1149579": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 5.0
+      },
+      "1150954": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "115611": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 5.0
+      },
+      "1157329": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1157462": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1157564": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "115894": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1159415": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 10.0
+      },
+      "1162382": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 5.0
+      },
+      "1166474": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "123601": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 10.0
+      },
+      "1239809": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 1.0
+      },
+      "1239810": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1342003": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1342008": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 5.0
+      },
+      "1342009": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 5.0
+      },
+      "1346637": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 1.0
+      },
+      "1346638": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 10.0
+      },
+      "1397061": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 1.0
+      },
+      "1397062": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "1404385": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1418847": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1430040": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1459058": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1463855": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1463857": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1463860": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1463862": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "1463881": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1463992": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1464086": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1464088": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "1464093": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "1464217": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 1.0
+      },
+      "1464238": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 10.0
+      },
+      "1464239": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "155500": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "215352": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 1.0
+      },
+      "220432": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "220435": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 1.0
+      },
+      "222879": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "264305": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "265279": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 5.0
+      },
+      "265559": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 1.0
+      },
+      "273528": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "275823": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 5.0
+      },
+      "314384": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "315277": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "323013": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 10.0
+      },
+      "364606": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "364832": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "464333": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 10.0
+      },
+      "502331": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "559493": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "559870": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "564533": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "621300": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "638977": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 5.0
+      },
+      "663084": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 1.0
+      },
+      "749421": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "807493": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 10.0
+      },
+      "807495": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 10.0
+      },
+      "819932": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 1.0
+      },
+      "839362": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 5.0
+      },
+      "839363": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "841514": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 1.0
+      },
+      "841842": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 5.0
+      },
+      "847863": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      },
+      "876663": {
+        "changepoint_prior_scale": 0.5,
+        "seasonality_prior_scale": 10.0
+      },
+      "907686": {
+        "changepoint_prior_scale": 0.1,
+        "seasonality_prior_scale": 10.0
+      },
+      "939661": {
+        "changepoint_prior_scale": 0.05,
+        "seasonality_prior_scale": 1.0
+      },
+      "939662": {
+        "changepoint_prior_scale": 0.01,
+        "seasonality_prior_scale": 10.0
+      }
+    },
+    "grid_size": 12,
+    "horizon": 14,
+    "small_grid": false,
+    "step_days": 7
+  },
+  "split": "val",
+  "timings": {
+    "total_seconds": 2356.9251
+  }
+}
