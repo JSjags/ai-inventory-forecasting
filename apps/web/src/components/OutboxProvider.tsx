@@ -27,6 +27,7 @@ import {
   type FlushOutboxResult,
   type OutboxFlusher,
 } from "@/lib/pwa/sync";
+import { revalidateAllAppData } from "@/lib/query/revalidate";
 import { useAuth } from "./AuthProvider";
 
 export interface OutboxContextValue {
@@ -64,7 +65,7 @@ export function OutboxProvider({ children }: { children: ReactNode }) {
       flusherRef.current = createOutboxFlusher({
         isAuthenticated: () => isAuthenticatedRef.current,
         onSynced: () => {
-          void queryClient.invalidateQueries({ queryKey: ["notes"] });
+          void revalidateAllAppData(queryClient);
         },
       });
     }
@@ -87,7 +88,7 @@ export function OutboxProvider({ children }: { children: ReactNode }) {
       try {
         const result = await flusher.flush({ recoverOrphanedSyncing });
         if (result.synced > 0) {
-          await queryClient.invalidateQueries({ queryKey: ["notes"] });
+          await revalidateAllAppData(queryClient);
         }
         const next = await listOutboxNotes().catch(() => [] as OutboxNoteRecord[]);
         setRecords(next);
@@ -145,7 +146,7 @@ export function OutboxProvider({ children }: { children: ReactNode }) {
       const flusher = getFlusher();
       const result = await flusher.flush({ recoverOrphanedSyncing: true });
       if (!cancelled && result.synced > 0) {
-        await queryClient.invalidateQueries({ queryKey: ["notes"] });
+        await revalidateAllAppData(queryClient);
       }
       const next = await listOutboxNotes().catch(() => [] as OutboxNoteRecord[]);
       if (!cancelled) {

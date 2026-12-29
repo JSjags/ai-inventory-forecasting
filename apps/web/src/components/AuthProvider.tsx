@@ -18,6 +18,8 @@ import {
   type RegisterRequest,
   type Shop,
 } from "@/lib/api/client";
+import { clearReadonlyApiCache } from "@/lib/pwa/cache";
+import { revalidateAllAppData } from "@/lib/query/revalidate";
 
 export const SHOP_QUERY_KEY = ["shop"] as const;
 
@@ -59,6 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setHasSession(false);
       setIsRestoring(false);
       queryClient.clear();
+      void clearReadonlyApiCache();
       if (!isAuthRoute(pathname)) {
         router.replace("/login");
       }
@@ -109,6 +112,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (body: LoginRequest) => {
       await apiClient.login(body);
       attemptedRestoreRef.current = true;
+      queryClient.clear();
+      await clearReadonlyApiCache();
       setHasSession(true);
       setIsRestoring(false);
       await queryClient.prefetchQuery({
@@ -123,6 +128,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (body: RegisterRequest) => {
       await apiClient.register(body);
       attemptedRestoreRef.current = true;
+      queryClient.clear();
+      await clearReadonlyApiCache();
       setHasSession(true);
       setIsRestoring(false);
       await queryClient.prefetchQuery({
@@ -149,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient, router]);
 
   const refreshShop = useCallback(async () => {
-    await queryClient.invalidateQueries({ queryKey: SHOP_QUERY_KEY });
+    await revalidateAllAppData(queryClient);
   }, [queryClient]);
 
   const status: AuthStatus = hasSession

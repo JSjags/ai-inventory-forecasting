@@ -13,7 +13,6 @@ import { formatApiError } from "@/lib/api/errors";
 import {
   computeTotalEstimatedCost,
   DASHBOARD_QUERY_KEY,
-  DASHBOARD_STALE_TIME_MS,
   formatLastUpdated,
   sortRecommendations,
 } from "@/lib/dashboard/helpers";
@@ -46,7 +45,6 @@ export function RestockView() {
   const dashboardQuery = useQuery({
     queryKey: DASHBOARD_QUERY_KEY,
     queryFn: ({ signal }) => apiClient.getDashboard(signal),
-    staleTime: DASHBOARD_STALE_TIME_MS,
     enabled: isAuthenticated,
   });
 

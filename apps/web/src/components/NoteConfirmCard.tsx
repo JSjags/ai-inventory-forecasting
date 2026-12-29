@@ -28,6 +28,7 @@ import {
   type NeedsCheckField,
   type NoteType,
 } from "@/lib/notes/helpers";
+import { revalidateAllAppData } from "@/lib/query/revalidate";
 import { AlertBanner } from "./AlertBanner";
 import { CustomSelect } from "./CustomSelect";
 import { ProductFormModal } from "./ProductFormModal";
@@ -146,12 +147,7 @@ export function NoteConfirmCard({
     onSuccess: async (result, variables) => {
       setInsufficientStock(null);
       setFormError(null);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["products"] }),
-        queryClient.invalidateQueries({ queryKey: ["notes"] }),
-        queryClient.invalidateQueries({ queryKey: ["transactions"] }),
-        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
-      ]);
+      await revalidateAllAppData(queryClient);
       onConfirmed(result, {
         noteId: variables.targetNoteId,
         clientRef,
@@ -340,10 +336,7 @@ export function NoteConfirmCard({
           item.product_id === updated.product_id ? updated : item,
         );
       });
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["products"] }),
-        queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
-      ]);
+      await revalidateAllAppData(queryClient);
 
       updateRow(row.rowId, (current) => ({
         ...current,

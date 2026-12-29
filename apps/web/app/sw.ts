@@ -5,7 +5,6 @@ import {
   NetworkFirst,
   NetworkOnly,
   Serwist,
-  StaleWhileRevalidate,
   type PrecacheEntry,
   type RuntimeCaching,
   type SerwistGlobalConfig,
@@ -35,7 +34,9 @@ declare const self: WorkerGlobalScope & {
 
 /**
  * Runtime caching rules aligned strictly with SECURITY.md S14:
- * 1. ONLY GET `/api/v1/dashboard` and GET `/api/v1/products` use StaleWhileRevalidate.
+ * 1. ONLY GET `/api/v1/dashboard` and GET `/api/v1/products` use NetworkFirst
+ *    so online mutations always see fresh server data immediately while offline
+ *    opening still falls back cleanly to the last saved snapshot.
  * 2. ALL other `/api/*` requests (including `/api/v1/auth/*` and all mutations) use NetworkOnly.
  * 3. Cross-origin requests outside the allow-listed read-only endpoints use NetworkOnly.
  * 4. Same-origin static assets and app-shell pages are cached for offline opening.
@@ -44,8 +45,9 @@ const runtimeCaching: RuntimeCaching[] = [
   {
     matcher: ({ request, url }) =>
       request.method === "GET" && isCacheableApiPath(url.pathname),
-    handler: new StaleWhileRevalidate({
+    handler: new NetworkFirst({
       cacheName: API_READONLY_CACHE,
+      networkTimeoutSeconds: 4,
       plugins: [
         new CacheableResponsePlugin({ statuses: [200] }),
         new ExpirationPlugin({

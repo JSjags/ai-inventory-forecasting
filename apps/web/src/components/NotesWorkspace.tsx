@@ -13,6 +13,7 @@ import {
 } from "@/lib/api/client";
 import { formatApiError } from "@/lib/api/errors";
 import { formatQuantity, formatShortDate } from "@/lib/format";
+import { revalidateAllAppData } from "@/lib/query/revalidate";
 import {
   buildPurchasePrefillText,
   formatNoteTypeLabel,
@@ -306,7 +307,7 @@ export function NotesWorkspace() {
         entries: draft.entries ?? [],
         mode: "confirm",
       });
-      void queryClient.invalidateQueries({ queryKey: ["notes"] });
+      void revalidateAllAppData(queryClient);
     } catch (error) {
       const mlErr = parseMlUnavailableError(error);
       if (mlErr) {
@@ -324,7 +325,7 @@ export function NotesWorkspace() {
           mode: "manual",
           mlUnavailableMessage: mlErr.message,
         });
-        void queryClient.invalidateQueries({ queryKey: ["notes"] });
+        void revalidateAllAppData(queryClient);
         return;
       }
 
@@ -433,7 +434,7 @@ export function NotesWorkspace() {
       ) {
         setActiveReview(null);
       }
-      await queryClient.invalidateQueries({ queryKey: ["notes"] });
+      await revalidateAllAppData(queryClient);
     } catch (error) {
       setComposerError(formatApiError(error));
     } finally {

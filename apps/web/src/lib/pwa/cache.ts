@@ -89,3 +89,28 @@ export async function clearAppCaches(
 
   return deleted;
 }
+
+/**
+ * Deletes ONLY the read-only API runtime cache (`API_READONLY_CACHE`) after any
+ * successful write/mutation so subsequent fetches never see a stale cached
+ * dashboard or products snapshot while keeping the app shell and offline outbox intact.
+ */
+export async function clearReadonlyApiCache(
+  cacheStorage?: CacheStorage,
+): Promise<boolean> {
+  const storage =
+    cacheStorage ??
+    (typeof globalThis !== "undefined" && "caches" in globalThis
+      ? globalThis.caches
+      : undefined);
+
+  if (!storage) {
+    return false;
+  }
+
+  try {
+    return await storage.delete(API_READONLY_CACHE);
+  } catch {
+    return false;
+  }
+}

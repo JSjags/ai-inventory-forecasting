@@ -78,5 +78,6 @@ Fonts are loaded through `next/font/google` in `apps/web/app/layout.tsx` and sel
 ## 6. Offline PWA & Security Rules (ADR-001, SECURITY.md S14)
 
 - **Installability:** Web app manifest served via `apps/web/app/manifest.ts` (`display: "standalone"`, `start_url: "/"`, `theme_color: "#2553FF"`, `background_color: "#F5F0E6"`).
-- **Service Worker:** Built with Serwist (`@serwist/turbopack`), registered only in production builds, with unique per-build precache revision and `Cache-Control: no-cache, no-store, must-revalidate` on `/serwist/:path*`.
-- **Token Hygiene & Logout Cleanup:** Access tokens stay strictly in memory; refresh tokens live solely in HTTP-only cookies scoped to `/api/v1/auth`; logout revokes the session and purges cached API/app-shell responses.
+- **Service Worker:** Built with Serwist (`@serwist/turbopack`), registered only in production builds, with unique per-build precache revision and `Cache-Control: no-cache, no-store, must-revalidate` on `/serwist/:path*`. Read-only API snapshots (`/api/v1/dashboard`, `/api/v1/products`) use `NetworkFirst` so online reads are always fresh while offline reads fall back cleanly.
+- **Universal Revalidation:** React Query runs with `staleTime: 0`, `refetchOnMount: "always"`, `refetchOnWindowFocus: true`, `refetchOnReconnect: true`, and a global `MutationCache` hook (`revalidateAllAppData`) that purges the read-only API Cache Storage and invalidates every cached query after any write.
+- **Token Hygiene & Logout Cleanup:** Access tokens stay strictly in memory; refresh tokens live solely in HTTP-only cookies scoped to `/api/v1/auth`; login, registration, unauthorized expiry, and logout purge cached API responses so accounts never see stale snapshots.
