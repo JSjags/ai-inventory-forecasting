@@ -47,8 +47,8 @@
     --ink-shadow: #000000;
     --text-ink: #F7F4EC;
     --text-muted: #A9B3C7;
-    --primary: #4D7CFF;
-    --primary-hover: #3666F2;
+    --primary: #3360FF;
+    --primary-hover: #2553FF;
     --primary-ink: #FFFFFF;
     --primary-soft: #1B2C66;
     --accent: #FFE066;
@@ -80,8 +80,8 @@
   --ink-shadow: #000000;
   --text-ink: #F7F4EC;
   --text-muted: #A9B3C7;
-  --primary: #4D7CFF;
-  --primary-hover: #3666F2;
+  --primary: #3360FF;
+  --primary-hover: #2553FF;
   --primary-ink: #FFFFFF;
   --primary-soft: #1B2C66;
   --accent: #FFE066;
@@ -285,6 +285,16 @@ textarea {
 
 .brand-wordmark-accent {
   color: var(--primary);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-wordmark-accent {
+    color: var(--accent);
+  }
+}
+
+[data-theme="dark"] .brand-wordmark-accent {
+  color: var(--accent);
 }
 
 .brand-tagline {

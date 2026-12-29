@@ -32,8 +32,8 @@ The application defaults to the user's operating system colour scheme (`prefers-
 | Hard Shadow | `--ink-shadow` | `#0B0F19` | `#000000` | Zero-blur offset shadows (`2px`/`4px`/`6px`) |
 | Ink | `--text-ink` | `#0B0F19` | `#F7F4EC` | Primary headings, labels, values |
 | Muted | `--text-muted` | `#464C5A` | `#A9B3C7` | Supporting text, captions, timestamps |
-| Primary | `--primary` | `#2553FF` | `#4D7CFF` | Primary CTAs, forecast bars, focus shadows |
-| Primary Hover | `--primary-hover` | `#173FD6` | `#3666F2` | Primary button hover/active state |
+| Primary | `--primary` | `#2553FF` | `#3360FF` | Primary CTAs, forecast bars, focus shadows (WCAG AA ≥ 4.9:1 with white ink) |
+| Primary Hover | `--primary-hover` | `#173FD6` | `#2553FF` | Primary button hover/active state |
 | Accent | `--accent` | `#FFD43B` | `#FFE066` | Active nav, modal header, price stamps, highlight KPI |
 | Warning Stripe | `--warning-stripe` | `#FF6B2B` | `#FF8A3D` | Restock due accent stripes & check borders |
 | Warning BG | `--warning-bg` | `#FFD59E` | `#5B270B` | Warning stamp/alert fill |
