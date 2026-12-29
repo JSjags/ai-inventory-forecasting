@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/httpx"
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/notes/parse"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/platform/db/sqlc"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -332,7 +333,8 @@ func Apply(ctx context.Context, tx pgx.Tx, shopID int64, entries []Entry) (Apply
 }
 
 // ConvertToBaseUnit converts qty expressed in unit into the product's base unit using
-// exact decimal arithmetic (TR11).
+// exact decimal arithmetic (TR11). Spelling/plural aliases (e.g. "sachet" vs "satchet",
+// "cartons" vs "carton") are resolved via parse.NormalizeUnit.
 func ConvertToBaseUnit(qty decimal.Decimal, unit, baseUnit string, conversions map[string]decimal.Decimal) (decimal.Decimal, error) {
 	u := strings.ToLower(strings.TrimSpace(unit))
 	b := strings.ToLower(strings.TrimSpace(baseUnit))
@@ -342,10 +344,24 @@ func ConvertToBaseUnit(qty decimal.Decimal, unit, baseUnit string, conversions m
 	if !qty.IsPositive() {
 		return decimal.Zero, httpx.Unprocessable("invalid_quantity", "Quantity must be greater than zero.", nil)
 	}
-	if u == b {
+	normU := parse.NormalizeUnit(u)
+	normB := parse.NormalizeUnit(b)
+	if u == b || (normU != "" && normU == normB) {
 		return qty.Round(3), nil
 	}
 	factor, ok := conversions[u]
+	if !ok && normU != "" {
+		if f, exists := conversions[normU]; exists {
+			factor, ok = f, true
+		} else {
+			for k, f := range conversions {
+				if parse.NormalizeUnit(k) == normU {
+					factor, ok = f, true
+					break
+				}
+			}
+		}
+	}
 	if !ok || !factor.IsPositive() {
 		return decimal.Zero, httpx.Unprocessable(
 			"missing_unit_conversion",

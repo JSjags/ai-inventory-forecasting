@@ -303,3 +303,20 @@ func TestTR1_ConcurrentSalesNeverNegativeStock(t *testing.T) {
 
 	env.assertStockConsistencyZeroRows(t)
 }
+
+
+func TestTR11_ConvertToBaseUnitSpellingAliases(t *testing.T) {
+	conversions := map[string]decimal.Decimal{
+		"carton": decimal.NewFromInt(40),
+	}
+
+	// "sachet" (normalized) must match saved base unit "satchet" with factor 1.
+	got, err := stock.ConvertToBaseUnit(decimal.NewFromInt(4), "sachet", "satchet", conversions)
+	require.NoError(t, err)
+	require.True(t, got.Equal(decimal.NewFromInt(4)), "got %s", got)
+
+	// Plural/alias conversion unit ("ctns" / "cartons") must resolve "carton": 40.
+	gotCarton, err := stock.ConvertToBaseUnit(decimal.NewFromInt(2), "ctns", "satchet", conversions)
+	require.NoError(t, err)
+	require.True(t, gotCarton.Equal(decimal.NewFromInt(80)), "got %s", gotCarton)
+}
