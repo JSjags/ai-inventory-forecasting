@@ -10,6 +10,7 @@ import { costPerBaseUnitToPurchaseUnit } from "@/lib/products/unitCost";
 import { AlertBanner } from "./AlertBanner";
 import { useAuth } from "./AuthProvider";
 import { ProductFormModal } from "./ProductFormModal";
+import { ProductsSkeleton } from "./Skeletons";
 import { StockAdjustmentModal } from "./StockAdjustmentModal";
 
 export const PRODUCTS_QUERY_KEY = ["products"] as const;
@@ -131,9 +132,7 @@ export function ProductsView() {
             </p>
           </div>
         </div>
-        <section className="card">
-          <p className="text-muted">Checking your shop session...</p>
-        </section>
+        <ProductsSkeleton />
       </div>
     );
   }
@@ -219,58 +218,58 @@ export function ProductsView() {
         </div>
       ) : null}
 
-      <section className="kpi-grid" aria-label="Product summary">
-        <article className="card">
-          <div className="kpi-label">Active products</div>
-          <div className="kpi-value tabular-nums">{products.length}</div>
-          <p className="kpi-note">Tracked in your shop catalogue</p>
-        </article>
-
-        <article className="card">
-          <div className="kpi-label">In stock</div>
-          <div className="kpi-value tabular-nums">
-            {products.length - outOfStockCount}
-          </div>
-          <p className="kpi-note">Products with stock above zero</p>
-        </article>
-
-        <article className="card">
-          <div className="kpi-label">Out of stock</div>
-          <div className="kpi-value tabular-nums">{outOfStockCount}</div>
-          <p className="kpi-note">Zero base units remaining</p>
-        </article>
-      </section>
-
-      <div className="search-bar">
-        <div className="search-input-wrap">
-          <label htmlFor="product-search" className="sr-only">
-            Search products
-          </label>
-          <input
-            id="product-search"
-            type="search"
-            className="input"
-            placeholder="Search by product name, alias, or unit..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </div>
-        {search.trim().length > 0 ? (
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => setSearch("")}
-          >
-            Clear
-          </button>
-        ) : null}
-      </div>
-
       {productsQuery.isLoading ? (
-        <section className="card">
-          <p className="text-muted">Loading your products...</p>
-        </section>
-      ) : products.length === 0 ? (
+        <ProductsSkeleton />
+      ) : (
+        <>
+          <section className="kpi-grid" aria-label="Product summary">
+            <article className="card">
+              <div className="kpi-label">Active products</div>
+              <div className="kpi-value tabular-nums">{products.length}</div>
+              <p className="kpi-note">Tracked in your shop catalogue</p>
+            </article>
+
+            <article className="card">
+              <div className="kpi-label">In stock</div>
+              <div className="kpi-value tabular-nums">
+                {products.length - outOfStockCount}
+              </div>
+              <p className="kpi-note">Products with stock above zero</p>
+            </article>
+
+            <article className="card">
+              <div className="kpi-label">Out of stock</div>
+              <div className="kpi-value tabular-nums">{outOfStockCount}</div>
+              <p className="kpi-note">Zero base units remaining</p>
+            </article>
+          </section>
+
+          <div className="search-bar">
+            <div className="search-input-wrap">
+              <label htmlFor="product-search" className="sr-only">
+                Search products
+              </label>
+              <input
+                id="product-search"
+                type="search"
+                className="input"
+                placeholder="Search by product name, alias, or unit..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            {search.trim().length > 0 ? (
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setSearch("")}
+              >
+                Clear
+              </button>
+            ) : null}
+          </div>
+
+          {products.length === 0 ? (
         <section
           className="card page-stack"
           aria-labelledby="products-empty-heading"
@@ -436,6 +435,8 @@ export function ProductsView() {
             );
           })}
         </div>
+      )}
+        </>
       )}
 
       {modalMode !== null ? (

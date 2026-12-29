@@ -7,8 +7,8 @@ import { z } from "zod";
 import type { RegisterRequest } from "@/lib/api/client";
 import { formatApiError } from "@/lib/api/errors";
 import { AlertBanner } from "./AlertBanner";
+import { AuthLayoutShell } from "./AuthLayoutShell";
 import { useAuth } from "./AuthProvider";
-import { BrandLockup } from "./BrandMark";
 
 const registerSchema = z
   .object({
@@ -127,22 +127,20 @@ export function RegisterForm() {
   }
 
   return (
-    <section className="card auth-card" aria-labelledby="register-heading">
-      <div className="auth-brand-banner">
-        <BrandLockup showTagline size={42} />
-        <div className="auth-brand-stamps">
-          <span className="badge badge--compact badge--info">EN + PIDGIN</span>
-          <span className="badge badge--compact badge--success">OFFLINE PWA</span>
-        </div>
-      </div>
-
-      <div className="page-stack">
-        <div>
-          <h1 id="register-heading">Create your shop</h1>
-          <p className="page-subtitle">
-            Set up your trader account to track stock and restock advice.
-          </p>
-        </div>
+    <AuthLayoutShell mode="register">
+      <section className="card auth-card" aria-labelledby="register-heading">
+        <div className="page-stack">
+          <div>
+            <span className="badge badge--compact badge--accent">
+              FREE SHOP ACCOUNT
+            </span>
+            <h1 id="register-heading" style={{ marginTop: 10 }}>
+              Create your shop
+            </h1>
+            <p className="page-subtitle">
+              Set up your trader account to track stock and restock advice.
+            </p>
+          </div>
 
         {apiError ? <AlertBanner variant="danger">{apiError}</AlertBanner> : null}
 
@@ -343,15 +341,14 @@ export function RegisterForm() {
 
         <hr className="divider" />
 
-        <div className="btn-row" style={{ justifyContent: "space-between" }}>
-          <Link href="/login" className="btn btn--secondary">
-            Already have an account?
-          </Link>
-          <Link href="/" className="btn btn--secondary">
-            Back to Home
+        <div className="auth-switch-row">
+          <span className="text-muted">Already have a shop?</span>
+          <Link href="/login" className="btn btn--secondary btn--compact">
+            Sign in
           </Link>
         </div>
       </div>
     </section>
+    </AuthLayoutShell>
   );
 }

@@ -22,6 +22,7 @@ import { AlertBanner } from "./AlertBanner";
 import { useAuth } from "./AuthProvider";
 import { useOnlineStatus } from "./NetworkStatusBadge";
 import { RecommendationCard } from "./RecommendationCard";
+import { RestockSkeleton } from "./Skeletons";
 
 type RestockTab = "pending" | "ordered";
 
@@ -162,9 +163,7 @@ export function RestockView() {
             </p>
           </div>
         </div>
-        <section className="card">
-          <p className="text-muted">Checking your shop session...</p>
-        </section>
+        <RestockSkeleton />
       </div>
     );
   }
@@ -295,9 +294,7 @@ export function RestockView() {
       ) : null}
 
       {dashboardQuery.isLoading && dashboard === undefined ? (
-        <section className="card">
-          <p className="text-muted">Loading restock recommendations...</p>
-        </section>
+        <RestockSkeleton includeMetaBar={false} />
       ) : dashboard !== undefined ? (
         <>
           <section className="kpi-grid" aria-label="Restock cost summary">

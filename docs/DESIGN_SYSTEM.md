@@ -1,8 +1,8 @@
 # SabiStock Design System
 
-**Brand:** **SabiStock** (*AI Shop Restock* — Nigerian Pidgin-inspired: "know your stock")  
-**Emblem:** Isometric white/sand stock crate with `#0B0F19` offset shadow and Signal Yellow (`#FFD43B`) upward forecast bolt on an Electric Cobalt (`#2553FF`) Neo-Brutalist badge (`apps/web/public/icon.svg`, `icon-192.png`, `icon-512.png`, and `BrandMark.tsx`).  
-**Status:** Locked (v2.1 — SabiStock Brand & Neo-Brutalist System)  
+**Brand:** **SabiStock** (*Shop Ledger · AI Restock* — Nigerian Pidgin-inspired: "know your stock")  
+**Emblem:** Precision Swiss Neo-Brutalist architectural `"S"` monogram built from two interlocking 45°-chamfered slabs (Electric Cobalt `#2553FF` + Signal Yellow `#FFD43B`) with a crisp white registration notch on deep ink `#0B0F19` (`apps/web/public/icon.svg`, `icon-192.png`, `icon-512.png`, and `BrandMark.tsx`).  
+**Status:** Locked (v2.2 — SabiStock Monogram, Landing Page, Solo Split-Screen Auth, Command Rail, Confirm Modals & Structural Skeletons)  
 **Theme:** Metro Cobalt Neo-Brutalist (Light & Dark)  
 **Target:** Low-cost Android phones in Chrome (mobile-first, offline-first PWA) with full desktop support (NFR1, NFR7).
 

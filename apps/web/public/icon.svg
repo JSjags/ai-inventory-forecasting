@@ -1,14 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SabiStock">
-  <!-- Neo-Brutalist Electric Cobalt badge -->
-  <rect x="16" y="16" width="480" height="480" rx="56" fill="#2553FF" stroke="#0B0F19" stroke-width="28"/>
-  <!-- Hard offset shadow behind stock crate -->
-  <polygon points="274,110 426,184 426,356 274,430 122,356 122,184" fill="#0B0F19"/>
-  <!-- Isometric stock crate -->
-  <polygon points="256,92 408,166 256,240 104,166" fill="#FFFFFF" stroke="#0B0F19" stroke-width="20" stroke-linejoin="round"/>
-  <polygon points="104,166 256,240 256,412 104,338" fill="#EFE8D9" stroke="#0B0F19" stroke-width="20" stroke-linejoin="round"/>
-  <polygon points="408,166 256,240 256,412 408,338" fill="#FFFFFF" stroke="#0B0F19" stroke-width="20" stroke-linejoin="round"/>
-  <!-- Tape seam across crate lid -->
-  <line x1="180" y1="129" x2="332" y2="203" stroke="#0B0F19" stroke-width="18" stroke-linecap="square"/>
-  <!-- Signal Yellow upward forecast bolt -->
-  <polygon points="292,158 190,288 260,288 232,390 356,240 282,240" fill="#FFD43B" stroke="#0B0F19" stroke-width="20" stroke-linejoin="round"/>
+  <!-- Precision Neo-Brutalist Deep Ink Stamp -->
+  <rect width="512" height="512" rx="64" fill="#0B0F19"/>
+  <rect x="28" y="28" width="456" height="456" rx="40" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="6"/>
+  <!-- Upper-Left Electric Cobalt Geometric S-Slab (45° chamfer top-right) -->
+  <polygon
+    points="104,96 364,96 408,140 408,176 184,176 184,218 312,218 312,294 104,294"
+    fill="#2553FF"
+  />
+  <!-- Lower-Right Signal Yellow Interlocking S-Slab (45° chamfer bottom-left) -->
+  <polygon
+    points="332,218 408,218 408,416 148,416 104,372 104,336 332,336"
+    fill="#FFD43B"
+  />
+  <!-- Crisp White Swiss Precision Accent Notch -->
+  <rect x="332" y="218" width="76" height="36" fill="#FFFFFF"/>
 </svg>

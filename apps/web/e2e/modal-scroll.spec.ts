@@ -159,10 +159,13 @@ test.describe('Modal vertical scrolling (NFR7 mobile & desktop)', () => {
     expect(body).toContain('url:"/products"');
   });
 
-  test('Needs confirmation drafts can be deleted from the notes queue (B24)', async ({
+  test('Needs confirmation drafts can be deleted via confirmation modal (B24)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: /stop guessing what to restock/i })).toBeVisible();
+
     await page.goto('/login');
     await page.locator('#login-identifier').fill(email);
     await page.locator('#login-password').fill(password);
@@ -181,6 +184,13 @@ test.describe('Modal vertical scrolling (NFR7 mobile & desktop)', () => {
     await expect(queueItem).toBeVisible();
     await queueItem.getByRole('button', { name: /delete/i }).click();
 
+    // Destructive action must open alertdialog confirmation modal first.
+    const alertDialog = page.getByRole('alertdialog');
+    await expect(alertDialog).toBeVisible();
+    await expect(alertDialog).toContainText(draftText);
+    await alertDialog.getByRole('button', { name: /delete note/i }).click();
+
+    await expect(alertDialog).toBeHidden();
     await expect(queueItem).toBeHidden();
     await expect(page.locator('.confirm-panel')).toBeHidden();
   });

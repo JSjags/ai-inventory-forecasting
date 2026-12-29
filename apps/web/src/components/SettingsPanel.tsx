@@ -10,6 +10,8 @@ import { clearAppCaches } from "@/lib/pwa/cache";
 import type { ThemePreference } from "@/lib/theme";
 import { AlertBanner } from "./AlertBanner";
 import { SHOP_QUERY_KEY, useAuth } from "./AuthProvider";
+import { ConfirmModal } from "./ConfirmModal";
+import { SettingsFormSkeleton } from "./Skeletons";
 import { useTheme } from "./ThemeProvider";
 
 const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
@@ -183,6 +185,8 @@ export function SettingsPanel() {
   const [cacheMessage, setCacheMessage] = useState<string | null>(null);
   const [clearing, setClearing] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
+  const [confirmClearCachesOpen, setConfirmClearCachesOpen] = useState(false);
 
   async function handleClearCaches() {
     setClearing(true);
@@ -257,7 +261,7 @@ export function SettingsPanel() {
               <button
                 type="button"
                 className="btn btn--danger"
-                onClick={handleSignOut}
+                onClick={() => setConfirmSignOutOpen(true)}
                 disabled={signingOut}
               >
                 {signingOut ? "Signing out..." : "Sign out"}
@@ -306,7 +310,7 @@ export function SettingsPanel() {
               shop={shop}
             />
           ) : (
-            <p className="text-muted">Loading your shop restock rules...</p>
+            <SettingsFormSkeleton />
           )
         ) : (
           <p className="text-muted">
@@ -360,8 +364,8 @@ export function SettingsPanel() {
         <div className="btn-row">
           <button
             type="button"
-            className="btn btn--secondary"
-            onClick={handleClearCaches}
+            className="btn btn--danger"
+            onClick={() => setConfirmClearCachesOpen(true)}
             disabled={clearing}
           >
             {clearing ? "Clearing caches..." : "Clear local caches"}
@@ -373,6 +377,35 @@ export function SettingsPanel() {
           </p>
         ) : null}
       </section>
+      <ConfirmModal
+        open={confirmSignOutOpen}
+        title="Sign out of SabiStock?"
+        description="Your active session on this device will be revoked and all cached shop data will be cleared for privacy."
+        confirmLabel="Sign out"
+        confirmPendingLabel="Signing out..."
+        variant="danger"
+        isPending={signingOut}
+        onCancel={() => setConfirmSignOutOpen(false)}
+        onConfirm={() => {
+          void handleSignOut().finally(() => setConfirmSignOutOpen(false));
+        }}
+      />
+
+      <ConfirmModal
+        open={confirmClearCachesOpen}
+        title="Clear local offline caches?"
+        description="Cached pages, dashboard snapshots, and product lists stored on this device will be deleted until your next online visit."
+        confirmLabel="Clear caches"
+        confirmPendingLabel="Clearing..."
+        variant="warning"
+        isPending={clearing}
+        onCancel={() => setConfirmClearCachesOpen(false)}
+        onConfirm={() => {
+          void handleClearCaches().finally(() =>
+            setConfirmClearCachesOpen(false),
+          );
+        }}
+      />
     </div>
   );
 }

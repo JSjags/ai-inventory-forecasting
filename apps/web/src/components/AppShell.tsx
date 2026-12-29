@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { useAuth } from "./AuthProvider";
 import { BrandLockup } from "./BrandMark";
-import { NetworkStatusBadge } from "./NetworkStatusBadge";
+import { ConfirmModal } from "./ConfirmModal";
+import { NetworkStatusBadge, useOnlineStatus } from "./NetworkStatusBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface NavItem {
   href: string;
   label: string;
+  section: "workspace" | "system";
   isCta?: boolean;
   icon: ReactNode;
 }
@@ -18,15 +20,16 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   {
     href: "/",
-    label: "Home",
+    label: "Overview",
+    section: "workspace",
     icon: (
       <svg
-        width="20"
-        height="20"
+        width="19"
+        height="19"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -39,15 +42,16 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/notes",
     label: "+ Note",
+    section: "workspace",
     isCta: true,
     icon: (
       <svg
-        width="20"
-        height="20"
+        width="19"
+        height="19"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2.3"
+        strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -60,14 +64,15 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/products",
     label: "Products",
+    section: "workspace",
     icon: (
       <svg
-        width="20"
-        height="20"
+        width="19"
+        height="19"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -82,14 +87,15 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/restock",
     label: "Restock",
+    section: "workspace",
     icon: (
       <svg
-        width="20"
-        height="20"
+        width="19"
+        height="19"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -102,14 +108,15 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: "/settings",
     label: "Settings",
+    section: "system",
     icon: (
       <svg
-        width="20"
-        height="20"
+        width="19"
+        height="19"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
         aria-hidden="true"
@@ -128,90 +135,175 @@ function isRouteActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+function getShopInitials(name?: string | null): string {
+  if (!name || name.trim().length === 0) {
+    return "SS";
+  }
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const first = parts[0] ?? "";
+  const second = parts[1] ?? "";
+  if (!second) {
+    return (first.slice(0, 2) || "SS").toUpperCase();
+  }
+  return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const { isAuthenticated, shop, logout } = useAuth();
+  const { status, isAuthenticated, shop, logout } = useAuth();
+  const isOnline = useOnlineStatus();
   const [signingOut, setSigningOut] = useState(false);
-  const isAuthPage = pathname === "/login" || pathname === "/register";
+  const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
 
-  async function handleSignOut() {
+  const isAuthPage = pathname === "/login" || pathname === "/register";
+  const isPublicLanding =
+    pathname === "/" && !isAuthenticated && status !== "loading";
+
+  async function handleConfirmSignOut() {
     setSigningOut(true);
     try {
       await logout();
     } finally {
       setSigningOut(false);
+      setConfirmSignOutOpen(false);
     }
   }
 
-  if (isAuthPage) {
-    return (
-      <div className="auth-shell">
-        <header className="mobile-topbar">
-          <Link href="/" className="brand-link" aria-label="SabiStock Home">
-            <BrandLockup size={34} />
-          </Link>
-          <div className="topbar-actions">
-            <NetworkStatusBadge />
-            <ThemeToggle />
-          </div>
-        </header>
-        <main className="auth-main">{children}</main>
-      </div>
-    );
+  // Solo Auth pages and Public Landing Page own the full viewport without the app sidebar.
+  if (isAuthPage || isPublicLanding) {
+    return <>{children}</>;
   }
+
+  const noteItem = NAV_ITEMS.find((item) => item.isCta)!;
+  const workspaceItems = NAV_ITEMS.filter(
+    (item) => item.section === "workspace" && !item.isCta,
+  );
+  const systemItems = NAV_ITEMS.filter((item) => item.section === "system");
 
   return (
     <div className="app-shell">
       <aside className="desktop-sidebar" aria-label="Main navigation">
-        <Link href="/" className="brand-link" aria-label="SabiStock Home">
-          <BrandLockup showTagline size={40} />
-        </Link>
+        {/* Brand Header Band */}
+        <div className="sidebar-brand-band">
+          <Link href="/" className="brand-link" aria-label="SabiStock Home">
+            <BrandLockup showTagline size={40} />
+          </Link>
+        </div>
 
-        <nav className="sidebar-nav">
-          {NAV_ITEMS.map((item) => {
-            const active = isRouteActive(pathname, item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
+        {/* Active Shop Identity Card */}
+        <div className="sidebar-shop-card">
+          <div className="sidebar-shop-avatar" aria-hidden="true">
+            {getShopInitials(shop?.name)}
+          </div>
+          <div className="sidebar-shop-info">
+            <span
+              className="sidebar-shop-name"
+              title={shop?.name ?? "Shop Workspace"}
+            >
+              {isAuthenticated
+                ? (shop?.name ?? "My Shop")
+                : status === "loading"
+                  ? "Checking session..."
+                  : "Signed out"}
+            </span>
+            <span className="sidebar-shop-status font-mono">
+              <span
                 className={
-                  item.isCta
-                    ? "sidebar-link sidebar-link--cta"
-                    : "sidebar-link"
+                  isOnline
+                    ? "sidebar-live-dot sidebar-live-dot--online"
+                    : "sidebar-live-dot sidebar-live-dot--offline"
                 }
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+                aria-hidden="true"
+              />
+              {isOnline ? "ONLINE · SYNCED" : "OFFLINE · QUEUED"}
+            </span>
+          </div>
+        </div>
+
+        {/* Primary Quick-Record CTA */}
+        <nav className="sidebar-nav">
+          <Link
+            href={noteItem.href}
+            aria-current={
+              isRouteActive(pathname, noteItem.href) ? "page" : undefined
+            }
+            className="sidebar-link sidebar-link--cta"
+          >
+            <span className="sidebar-link-main">
+              {noteItem.icon}
+              <span>Record a Note</span>
+            </span>
+            <span className="font-mono sidebar-cta-arrow" aria-hidden="true">
+              →
+            </span>
+          </Link>
+
+          <div className="sidebar-group">
+            <span className="font-mono sidebar-section-label">WORKSPACE</span>
+            {workspaceItems.map((item) => {
+              const active = isRouteActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className="sidebar-link"
+                >
+                  <span className="sidebar-link-main">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                  {active ? (
+                    <span className="sidebar-active-pip" aria-hidden="true" />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="sidebar-group">
+            <span className="font-mono sidebar-section-label">SYSTEM</span>
+            {systemItems.map((item) => {
+              const active = isRouteActive(pathname, item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className="sidebar-link"
+                >
+                  <span className="sidebar-link-main">
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </span>
+                  {active ? (
+                    <span className="sidebar-active-pip" aria-hidden="true" />
+                  ) : null}
+                </Link>
+              );
+            })}
+          </div>
         </nav>
 
+        {/* Compact Bottom Utility Dock */}
         <div className="sidebar-footer">
-          <NetworkStatusBadge />
-          <ThemeToggle showLabel />
-          {isAuthenticated ? (
-            <>
-              {shop?.name ? (
-                <div className="sidebar-shop-pill" title={shop.name}>
-                  {shop.name}
-                </div>
-              ) : null}
+          <div className="sidebar-dock">
+            <ThemeToggle showLabel />
+            {isAuthenticated ? (
               <button
                 type="button"
-                className="btn btn--secondary btn--full"
-                onClick={handleSignOut}
+                className="btn btn--danger btn--compact"
+                onClick={() => setConfirmSignOutOpen(true)}
                 disabled={signingOut}
               >
-                {signingOut ? "Signing out..." : "Sign out"}
+                {signingOut ? "..." : "Sign out"}
               </button>
-            </>
-          ) : (
-            <Link href="/login" className="btn btn--secondary btn--full">
-              Sign in
-            </Link>
-          )}
+            ) : (
+              <Link href="/login" className="btn btn--primary btn--compact">
+                Sign in
+              </Link>
+            )}
+          </div>
         </div>
       </aside>
 
@@ -240,11 +332,23 @@ export function AppShell({ children }: { children: ReactNode }) {
               }
             >
               {item.icon}
-              <span>{item.label}</span>
+              <span>{item.href === "/" ? "Home" : item.label}</span>
             </Link>
           );
         })}
       </nav>
+
+      <ConfirmModal
+        open={confirmSignOutOpen}
+        title="Sign out of SabiStock?"
+        description="Your active session on this device will be revoked and all locally cached shop data will be cleared."
+        confirmLabel="Sign out"
+        confirmPendingLabel="Signing out..."
+        variant="danger"
+        isPending={signingOut}
+        onCancel={() => setConfirmSignOutOpen(false)}
+        onConfirm={() => void handleConfirmSignOut()}
+      />
     </div>
   );
 }

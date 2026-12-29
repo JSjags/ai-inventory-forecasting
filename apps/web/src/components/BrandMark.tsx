@@ -5,10 +5,11 @@ interface BrandEmblemProps {
 }
 
 /**
- * Custom SabiStock geometric Neo-Brutalist mark:
- * Isometric stock crate + Signal Yellow upward forecast bolt.
+ * Custom SabiStock Swiss Neo-Brutalist architectural "S" monogram:
+ * Two interlocking precision-chamfered slabs (Electric Cobalt + Signal Yellow)
+ * on deep ink with a crisp white registration notch.
  */
-export function BrandEmblem({ size = 38 }: BrandEmblemProps) {
+export function BrandEmblem({ size = 40 }: BrandEmblemProps) {
   return (
     <span
       className="brand-mark"
@@ -18,43 +19,20 @@ export function BrandEmblem({ size = 38 }: BrandEmblemProps) {
       <svg
         width={size}
         height={size}
-        viewBox="0 0 64 64"
+        viewBox="0 0 512 512"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
-        <rect width="64" height="64" fill="#2553FF" />
-        {/* Hard shadow under crate */}
-        <polygon points="35,14 54,23 54,45 35,54 16,45 16,23" fill="#0B0F19" />
-        {/* Crate lid + left/right faces */}
+        <rect width="512" height="512" fill="#0B0F19" />
         <polygon
-          points="32,11 51,20 32,29 13,20"
-          fill="#FFFFFF"
-          stroke="#0B0F19"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
+          points="96,92 368,92 416,140 416,176 182,176 182,216 312,216 312,296 96,296"
+          fill="#2553FF"
         />
         <polygon
-          points="13,20 32,29 32,51 13,42"
-          fill="#EFE8D9"
-          stroke="#0B0F19"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="51,20 32,29 32,51 51,42"
-          fill="#FFFFFF"
-          stroke="#0B0F19"
-          strokeWidth="2.8"
-          strokeLinejoin="round"
-        />
-        {/* Signal Yellow forecast bolt */}
-        <polygon
-          points="37,19 23,36 32,36 28,50 45,30 35,30"
+          points="332,216 416,216 416,420 144,420 96,372 96,336 332,336"
           fill="#FFD43B"
-          stroke="#0B0F19"
-          strokeWidth="2.6"
-          strokeLinejoin="round"
         />
+        <rect x="332" y="216" width="84" height="38" fill="#FFFFFF" />
       </svg>
     </span>
   );
@@ -63,14 +41,20 @@ export function BrandEmblem({ size = 38 }: BrandEmblemProps) {
 interface BrandLockupProps {
   showTagline?: boolean;
   size?: number;
+  inverted?: boolean;
 }
 
 export function BrandLockup({
   showTagline = false,
-  size = 38,
+  size = 40,
+  inverted = false,
 }: BrandLockupProps) {
   return (
-    <span className="brand-lockup">
+    <span
+      className={
+        inverted ? "brand-lockup brand-lockup--inverted" : "brand-lockup"
+      }
+    >
       <BrandEmblem size={size} />
       <span className="brand-text">
         <span className="brand-wordmark">
@@ -78,7 +62,7 @@ export function BrandLockup({
           <span className="brand-wordmark-accent">Stock</span>
         </span>
         {showTagline ? (
-          <span className="brand-tagline">AI SHOP RESTOCK</span>
+          <span className="brand-tagline">SHOP LEDGER · AI RESTOCK</span>
         ) : null}
       </span>
     </span>

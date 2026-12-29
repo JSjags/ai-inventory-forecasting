@@ -25,9 +25,11 @@ import { formatNaira, formatQuantity, formatShortDate } from "@/lib/format";
 import { AlertBanner } from "./AlertBanner";
 import { useAuth } from "./AuthProvider";
 import { ForecastSparkline } from "./ForecastSparkline";
+import { LandingPage } from "./LandingPage";
 import { useOnlineStatus } from "./NetworkStatusBadge";
 import { useOptionalOutboxSync } from "./OutboxProvider";
 import { RecommendationCard } from "./RecommendationCard";
+import { DashboardSkeleton } from "./Skeletons";
 
 const RESTOCK_PREVIEW_LIMIT = 4;
 const TRANSACTIONS_DEFAULT_LIMIT = 8;
@@ -378,59 +380,17 @@ export function DashboardView() {
           <div>
             <h1>Shop Overview</h1>
             <p className="page-subtitle">
-              Record sales in English or Pidgin and check what to restock next.
+              Stock levels, 7-day forecasts, recent sales, and what to buy next.
             </p>
           </div>
         </div>
-        <section className="card">
-          <p className="text-muted">Checking your shop session...</p>
-        </section>
+        <DashboardSkeleton />
       </div>
     );
   }
 
   if (!isAuthenticated) {
-    return (
-      <div className="page-stack">
-        <div className="page-header">
-          <div>
-            <h1>Shop Overview</h1>
-            <p className="page-subtitle">
-              Record sales in English or Pidgin and check what to restock next.
-            </p>
-          </div>
-          <Link href="/login" className="btn btn--primary">
-            Sign in
-          </Link>
-        </div>
-
-        <section
-          className="card page-stack"
-          aria-labelledby="dashboard-auth-heading"
-        >
-          <div className="card-header" style={{ marginBottom: 0 }}>
-            <h2 id="dashboard-auth-heading">Sign in to view your dashboard</h2>
-            <span className="badge badge--warning">
-              <span aria-hidden="true">!</span>
-              <span>Signed out</span>
-            </span>
-          </div>
-          <p className="text-muted">
-            Sign in or create a shop account to view live stock levels, 7-day
-            demand forecasts, recent transactions, and plain-English restock
-            recommendations.
-          </p>
-          <div className="btn-row">
-            <Link href="/login" className="btn btn--primary">
-              Sign in
-            </Link>
-            <Link href="/register" className="btn btn--secondary">
-              Create account
-            </Link>
-          </div>
-        </section>
-      </div>
-    );
+    return <LandingPage />;
   }
 
   return (
@@ -518,9 +478,7 @@ export function DashboardView() {
       ) : null}
 
       {dashboardQuery.isLoading && dashboard === undefined ? (
-        <section className="card">
-          <p className="text-muted">Loading your shop dashboard...</p>
-        </section>
+        <DashboardSkeleton includeMetaBar={false} />
       ) : dashboard !== undefined ? (
         <>
           <section

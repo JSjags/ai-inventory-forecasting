@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Recommendation, RecommendationUpdate } from "@/lib/api/client";
 import { getTodayIsoDate } from "@/lib/dashboard/helpers";
 import { formatNaira, formatQuantity } from "@/lib/format";
+import { ConfirmModal } from "./ConfirmModal";
 
 interface RecommendationCardProps {
   recommendation: Recommendation;
@@ -29,6 +30,7 @@ export function RecommendationCard({
   const [receivedDate, setReceivedDate] = useState<string>(() =>
     getTodayIsoDate(),
   );
+  const [confirmDismissOpen, setConfirmDismissOpen] = useState(false);
 
   const recId = recommendation.recommendation_id;
   const status = recommendation.status ?? "pending";
@@ -221,9 +223,9 @@ export function RecommendationCard({
             </button>
             <button
               type="button"
-              className="btn btn--secondary"
+              className="btn btn--danger"
               disabled={actionsDisabled}
-              onClick={() => handleAction("dismissed")}
+              onClick={() => setConfirmDismissOpen(true)}
             >
               {isMutating && mutatingStatus === "dismissed"
                 ? "Dismissing..."
@@ -260,9 +262,9 @@ export function RecommendationCard({
               </button>
               <button
                 type="button"
-                className="btn btn--secondary"
+                className="btn btn--danger"
                 disabled={actionsDisabled}
-                onClick={() => handleAction("dismissed")}
+                onClick={() => setConfirmDismissOpen(true)}
               >
                 {isMutating && mutatingStatus === "dismissed"
                   ? "Dismissing..."
@@ -278,6 +280,21 @@ export function RecommendationCard({
           </p>
         ) : null}
       </div>
+      <ConfirmModal
+        open={confirmDismissOpen}
+        title="Dismiss restock advice?"
+        description="This recommendation will be removed from your active restock list. You can still record a purchase note whenever you restock this item."
+        detail={displayMessage}
+        confirmLabel="Dismiss advice"
+        confirmPendingLabel="Dismissing..."
+        variant="warning"
+        isPending={isMutating && mutatingStatus === "dismissed"}
+        onCancel={() => setConfirmDismissOpen(false)}
+        onConfirm={() => {
+          setConfirmDismissOpen(false);
+          handleAction("dismissed");
+        }}
+      />
     </article>
   );
 }

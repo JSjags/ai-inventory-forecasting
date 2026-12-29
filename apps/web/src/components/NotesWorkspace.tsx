@@ -25,6 +25,8 @@ import { createClientRef, type OutboxNoteRecord } from "@/lib/pwa/outbox";
 import { isNetworkError } from "@/lib/pwa/sync";
 import { AlertBanner } from "./AlertBanner";
 import { useAuth } from "./AuthProvider";
+import { ConfirmModal } from "./ConfirmModal";
+import { NotesQueueSkeleton } from "./Skeletons";
 import { useOnlineStatus } from "./NetworkStatusBadge";
 import { NoteConfirmCard } from "./NoteConfirmCard";
 import { useOutboxSync } from "./OutboxProvider";
@@ -109,6 +111,10 @@ export function NotesWorkspace() {
     null,
   );
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
+  const [pendingDeleteDraft, setPendingDeleteDraft] =
+    useState<NeedsConfirmationItem | null>(null);
+  const [pendingDiscardOutbox, setPendingDiscardOutbox] =
+    useState<OutboxNoteRecord | null>(null);
 
   const productsQuery = useQuery({
     queryKey: ["products"],
@@ -478,8 +484,8 @@ export function NotesWorkspace() {
             </p>
           </div>
         </div>
-        <section className="card">
-          <p className="text-muted">Checking your shop session...</p>
+        <section className="card form-stack">
+          <NotesQueueSkeleton />
         </section>
       </div>
     );
@@ -840,9 +846,7 @@ export function NotesWorkspace() {
                       <button
                         type="button"
                         className="btn btn--danger btn--compact"
-                        onClick={() =>
-                          void outbox.discardOutboxNote(record.client_ref)
-                        }
+                        onClick={() => setPendingDiscardOutbox(record)}
                       >
                         Discard
                       </button>
@@ -890,7 +894,7 @@ export function NotesWorkspace() {
         ) : null}
 
         {draftedNotesQuery.isLoading && needsConfirmationItems.length === 0 ? (
-          <p className="text-muted">Checking for unconfirmed drafts...</p>
+          <NotesQueueSkeleton />
         ) : needsConfirmationItems.length === 0 ? (
           <p className="text-muted">
             All caught up. Synced notes and unconfirmed drafts will appear here
@@ -949,9 +953,7 @@ export function NotesWorkspace() {
                       <button
                         type="button"
                         className="btn btn--danger btn--compact"
-                        onClick={() =>
-                          void handleDeleteNeedsConfirmationItem(item)
-                        }
+                        onClick={() => setPendingDeleteDraft(item)}
                         disabled={
                           deletingKey !== null ||
                           (item.noteId !== null && !isOnline)
@@ -1001,6 +1003,47 @@ export function NotesWorkspace() {
           }}
         />
       ) : null}
+      <ConfirmModal
+        open={pendingDeleteDraft !== null}
+        title="Delete unconfirmed note?"
+        description="This note has not updated your stock yet. Deleting it will permanently remove it from your Needs confirmation queue."
+        detail={pendingDeleteDraft?.text ?? null}
+        confirmLabel="Delete note"
+        confirmPendingLabel="Deleting..."
+        variant="danger"
+        isPending={
+          pendingDeleteDraft !== null && deletingKey === pendingDeleteDraft.key
+        }
+        onCancel={() => setPendingDeleteDraft(null)}
+        onConfirm={() => {
+          if (!pendingDeleteDraft) {
+            return;
+          }
+          const target = pendingDeleteDraft;
+          void handleDeleteNeedsConfirmationItem(target).finally(() => {
+            setPendingDeleteDraft(null);
+          });
+        }}
+      />
+
+      <ConfirmModal
+        open={pendingDiscardOutbox !== null}
+        title="Discard offline note?"
+        description="This note is saved only on this device and has not synced to your shop yet. Discarding it cannot be undone."
+        detail={pendingDiscardOutbox?.text ?? null}
+        confirmLabel="Discard note"
+        confirmPendingLabel="Discarding..."
+        variant="danger"
+        onCancel={() => setPendingDiscardOutbox(null)}
+        onConfirm={() => {
+          if (!pendingDiscardOutbox) {
+            return;
+          }
+          const ref = pendingDiscardOutbox.client_ref;
+          setPendingDiscardOutbox(null);
+          void outbox.discardOutboxNote(ref);
+        }}
+      />
     </div>
   );
 }
