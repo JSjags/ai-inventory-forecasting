@@ -41,6 +41,7 @@ services/ml/data/notes/*
 !services/ml/data/notes/ANNOTATION_GUIDELINES.md
 !services/ml/data/notes/INFORMATION_SHEET.md
 !services/ml/data/notes/CONSENT_FORM.md
+!services/ml/data/notes/COLLECTION_FORM.md
 !services/ml/data/notes/label_studio_config.xml
 !services/ml/data/notes/MANIFEST.json
 !services/ml/data/**/.gitkeep
