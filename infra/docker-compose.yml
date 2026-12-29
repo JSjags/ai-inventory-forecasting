@@ -83,7 +83,8 @@ services:
     build:
       context: ../apps/web
       args:
-        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8080}
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-}
+        API_INTERNAL_URL: http://api:8080
     depends_on:
       api: { condition: service_healthy }
     ports: ["3000:3000"]

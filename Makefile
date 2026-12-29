@@ -9,7 +9,7 @@ ML_BIN := $(CURDIR)/$(ML_VENV)/bin
 .DEFAULT_GOAL := help
 .PHONY: help up down logs ps db-migrate db-reset db-check gen-sql api-run api-test api-lint \
         ml-install ml-run ml-test web-install web-dev web-test gen-api-types spec-validate spec-diff \
-        check sync-workflows report fetch-data fetch-models e2e seed-demo smoke clean
+        check sync-workflows report fetch-data fetch-models e2e seed-demo smoke tunnel clean
 
 help: ## list targets
 	@grep -E '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -t -s $$'\t'
@@ -107,6 +107,8 @@ seed-demo: ## seed the demo shop for usability sessions (E12-S2)
 	cd services/api && DATABASE_URL="$$DB_URL" ML_MODE="$${ML_MODE:-mock}" go run ./cmd/seed-demo
 smoke: ## health, login, one note, dashboard and restock list (E12-S2)
 	bash scripts/smoke.sh
+tunnel: ## expose local stack over free HTTPS + mobile QR code (E12-S3 Tier-0 fallback)
+	ssh -4 -o ServerAliveInterval=15 -R 80:localhost:3000 nokey@localhost.run
 
 clean: ## remove build and cache folders
 	rm -rf apps/web/.next apps/web/node_modules $(ML_VENV) services/api/bin

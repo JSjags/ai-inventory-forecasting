@@ -28,9 +28,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I need participants to reach the app over HTTPS.*
 
-- [ ] Decide the host per DEPLOYMENT.md and record it (ADR-016 addendum); web, API and DB reachable over HTTPS; ML service key-protected
+- [x] Decide the host per DEPLOYMENT.md and record it (ADR-016 addendum); web, API and DB reachable over HTTPS; ML service key-protected and internal-only (`make tunnel` + Next.js same-origin `/api/v1/*` proxy verified 29 Dec 2026)
 - [x] `.github/workflows/nightly.yml` (if a sleeping host) calls `/internal/jobs/nightly`
-- [ ] Fallback verified: full stack on a laptop plus tunnel
+- [x] Fallback verified: full stack on a laptop plus tunnel (`make tunnel` verified `200 OK` on `/`, `/healthz`, `/manifest.webmanifest`, `/serwist/sw.js`, and proxied `/api/v1/auth/login`)
 
 ## E12-S4 Non-functional checks
 

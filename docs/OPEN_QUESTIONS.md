@@ -54,11 +54,11 @@ Legend: **Default** = what the repo does until you decide. **Blocks** = first ep
 
 | ID | Question | Why it matters | Default |
 |---|---|---|---|
-| C1 | Which host runs the **ML service**? AfroXLMR plus PyTorch will not fit Render's free 512 MB web service. | NFR2, NFR6, 3.4.5 ("not reachable from the internet") | Laptop via Docker Compose for trader sessions, optionally with a free tunnel; see DEPLOYMENT.md. |
-| C2 | Render's free web services spin down after 15 minutes and cost about one minute to wake; free Render Postgres expires after 30 days; Neon free Postgres scales to zero after 5 minutes. Acceptable for sessions? | scheduled job reliability, session flow | Neon for the database; keep-warm only during sessions; external cron for the nightly job. |
-| C3 | Free-tier terms change; the thesis says the final host is "confirmed when the system is deployed". Confirm the host by 28 Dec. | 3.8 | Compose fallback. |
-| C4 | Is a public domain/HTTPS required for the trader sessions (NFR4 says all traffic uses HTTPS)? | Service worker requires HTTPS except on localhost | Use host-provided HTTPS (Vercel/Render/tunnel). |
-| C5 | **Cross-site `SameSite=Lax` refresh cookie on Vercel + Render (Tier 1).** `SECURITY.md` S3 specifies `SameSite=Lax; Secure`, which browsers strip on cross-site `POST /api/v1/auth/refresh` between `*.vercel.app` and `*.onrender.com`. | Auth refresh fails in hosted Tier 1 unless same-origin | Proxy `/api/v1/*` via Next.js rewrites or use `SameSite=None; Secure` for cross-site production; Tier-0 same-origin tunnel avoids this. |
+| C1 | Which host runs the **ML service**? AfroXLMR plus PyTorch will not fit Render's free 512 MB web service. | NFR2, NFR6, 3.4.5 ("not reachable from the internet") | **Confirmed (ADR-016 addendum, 29 Dec 2026):** Tier-0 Docker Compose on Jesse's laptop + `make tunnel` HTTPS proxy; `ml` stays internal-only. |
+| C2 | Render's free web services spin down after 15 minutes and cost about one minute to wake; free Render Postgres expires after 30 days; Neon free Postgres scales to zero after 5 minutes. Acceptable for sessions? | scheduled job reliability, session flow | Avoided in Tier-0 laptop Compose; Neon + external cron (`nightly.yml`) remains documented if Tier-1 is later used. |
+| C3 | Free-tier terms change; the thesis says the final host is "confirmed when the system is deployed". Confirm the host by 28 Dec. | 3.8 | **Confirmed (29 Dec 2026):** Tier-0 Compose + `make tunnel` (ADR-016 addendum). |
+| C4 | Is a public domain/HTTPS required for the trader sessions (NFR4 says all traffic uses HTTPS)? | Service worker requires HTTPS except on localhost | **Verified (29 Dec 2026):** `make tunnel` provides live TLS HTTPS over a single origin for PWA + API. |
+| C5 | **Cross-site `SameSite=Lax` refresh cookie on Vercel + Render (Tier 1).** `SECURITY.md` S3 specifies `SameSite=Lax; Secure`, which browsers strip on cross-site `POST /api/v1/auth/refresh` between `*.vercel.app` and `*.onrender.com`. | Auth refresh fails in hosted Tier 1 unless same-origin | **[x] Resolved (29 Dec 2026):** `apps/web/next.config.ts` now proxies `/api/v1/*` to `API_INTERNAL_URL` with empty `NEXT_PUBLIC_API_BASE_URL`, making auth cookies same-origin across localhost, `make tunnel`, and Vercel. |
 
 ## D. Process and people
 
