@@ -54,7 +54,7 @@ func FallbackProductForecast(dailySeries []float64, expectedWeeklySales *float64
 			vals[i] = avg
 		}
 		return vals, "average_to_date", true, true
-	case expectedWeeklySales != nil && *expectedWeeklySales >= 0:
+	case expectedWeeklySales != nil && *expectedWeeklySales > 0:
 		daily := *expectedWeeklySales / 7.0
 		vals := make([]float64, horizon)
 		for i := range horizon {
@@ -63,6 +63,6 @@ func FallbackProductForecast(dailySeries []float64, expectedWeeklySales *float64
 		return vals, "expected_weekly", true, true
 	default:
 		// No expected figure and no sales -> needs_more_sales (RESTOCK_LOGIC.md §4).
-		return nil, "", true, false
+		return nil, "needs_more_sales", true, false
 	}
 }

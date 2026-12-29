@@ -182,6 +182,10 @@ func (m *MockClient) Forecast(_ context.Context, req ForecastRequest) (ForecastR
 	for _, s := range req.Series {
 		pf := ProductForecast{ProductID: s.ProductID, Values: make([]float64, req.Horizon)}
 		switch {
+		case len(s.Units) == 0 && (s.ExpectedWeeklySales == nil || *s.ExpectedWeeklySales <= 0):
+			pf.Values = []float64{}
+			pf.Method = "needs_more_sales"
+			pf.LimitedHistory = true
 		case len(s.Units) == 0 && s.ExpectedWeeklySales != nil:
 			daily := *s.ExpectedWeeklySales / 7.0
 			for i := range req.Horizon {

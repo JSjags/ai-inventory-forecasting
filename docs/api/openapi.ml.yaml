@@ -92,12 +92,16 @@ components:
       required: [product_id, values, method]
       properties:
         product_id: {type: integer, format: int64}
-        values: {type: array, items: {type: number}, example: [5, 4, 4, 5, 6, 7, 5, 4, 4]}
+        values:
+          type: array
+          items: {type: number}
+          example: [5, 4, 4, 5, 6, 7, 5, 4, 4]
+          description: Daily forecast values in base units; empty array when method is needs_more_sales
         method:
           type: string
-          enum: [expected_weekly, average_to_date, seasonal_naive, lightgbm, prophet]
+          enum: [expected_weekly, average_to_date, seasonal_naive, lightgbm, prophet, needs_more_sales]
           x-derived: true
-          description: Which cold-start stage / model produced the values (stored in forecasts.model_name)
+          description: Which cold-start stage / model produced the values (stored in forecasts.model_name; needs_more_sales means no forecast stored)
         limited_history: {type: boolean, x-derived: true}
     ForecastResponse:
       type: object

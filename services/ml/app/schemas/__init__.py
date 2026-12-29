@@ -15,6 +15,7 @@ ForecastMethod = Literal[
     "seasonal_naive",
     "lightgbm",
     "prophet",
+    "needs_more_sales",
 ]
 
 

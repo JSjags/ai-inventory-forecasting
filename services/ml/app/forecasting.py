@@ -159,8 +159,9 @@ def forecast_product(
     - No recorded sales yet (empty series, or all-zero series under 14 days with
       positive ``expected_weekly_sales``): flat ``expected_weekly_sales / 7``
       with ``method="expected_weekly"`` and ``limited_history=True``.
-    - No recorded sales and no ``expected_weekly_sales``: ``[0.0] * horizon``
-      with ``method="average_to_date"`` and ``limited_history=True``.
+    - No recorded sales and no positive ``expected_weekly_sales`` (empty series
+      or zero-only early history under 14 days): no forecast (``values=[]``)
+      with ``method="needs_more_sales"`` and ``limited_history=True``.
     - 1 to 6 days of history: daily mean of zero-filled sales with
       ``method="average_to_date"`` and ``limited_history=True``.
     - 7 to 55 days of history (1 to 8 weeks): seasonal naive (Eq 2.6, m=7) with
@@ -174,13 +175,8 @@ def forecast_product(
     has_positive_sale = any(v > 0.0 for v in dense)
     expected_weekly = series.expected_weekly_sales
 
-    # Stage 1: before first recorded sale (day 0 or zero-only early history).
-    if n_days == 0 or (
-        not has_positive_sale
-        and n_days < LIMITED_HISTORY_DAYS
-        and expected_weekly is not None
-        and expected_weekly > 0.0
-    ):
+    # Stage 1: before first recorded sale (day 0 or zero-only early history < 14d).
+    if n_days == 0 or (not has_positive_sale and n_days < LIMITED_HISTORY_DAYS):
         if expected_weekly is not None and expected_weekly > 0.0:
             daily_rate = float(expected_weekly) / 7.0
             return ProductForecast(
@@ -191,8 +187,8 @@ def forecast_product(
             )
         return ProductForecast(
             product_id=series.product_id,
-            values=[0.0] * horizon,
-            method="average_to_date",
+            values=[],
+            method="needs_more_sales",
             limited_history=True,
         )
 

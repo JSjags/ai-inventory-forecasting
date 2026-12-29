@@ -5,8 +5,8 @@ Verifies:
 - Thesis Section 3.6.1 cold-start stage boundaries:
   - Day 0 (or zero-only <14d) with expected_weekly_sales -> expected_weekly_sales / 7,
     method="expected_weekly", limited_history=True.
-  - Day 0 without expected_weekly_sales -> [0.0]*horizon, method="average_to_date",
-    limited_history=True.
+  - Day 0 (or zero-only <14d) without positive expected_weekly_sales ->
+    values=[], method="needs_more_sales", limited_history=True.
   - 1..6 days of sales -> daily mean, method="average_to_date", limited_history=True.
   - 7..13 days -> seasonal naive (Eq 2.6, m=7), method="seasonal_naive", limited_history=True.
   - 14+ days -> seasonal naive (Eq 2.6, m=7), method="seasonal_naive", limited_history=False.
@@ -121,7 +121,7 @@ class TestFr7ColdStartAndSeasonalNaiveServing:
         assert fc["limited_history"] is True
         assert fc["values"] == pytest.approx([4.0] * 5)
 
-    def test_day_0_without_expected_weekly_sales_returns_zeros(self) -> None:
+    def test_day_0_without_expected_weekly_sales_returns_needs_more_sales(self) -> None:
         resp = client.post(
             "/forecast",
             headers=DEFAULT_HEADERS,
@@ -133,15 +133,29 @@ class TestFr7ColdStartAndSeasonalNaiveServing:
                         "dates": [],
                         "units": [],
                         "expected_weekly_sales": None,
-                    }
+                    },
+                    {
+                        "product_id": 31,
+                        "dates": _iso_dates(date(2026, 12, 1), 4),
+                        "units": [0.0, 0.0, 0.0, 0.0],
+                        "expected_weekly_sales": None,
+                    },
+                    {
+                        "product_id": 32,
+                        "dates": [],
+                        "units": [],
+                        "expected_weekly_sales": 0.0,
+                    },
                 ],
             },
         )
         assert resp.status_code == 200
-        fc = resp.json()["forecasts"][0]
-        assert fc["method"] == "average_to_date"
-        assert fc["limited_history"] is True
-        assert fc["values"] == pytest.approx([0.0] * 7)
+        forecasts = resp.json()["forecasts"]
+        assert len(forecasts) == 3
+        for fc in forecasts:
+            assert fc["method"] == "needs_more_sales"
+            assert fc["limited_history"] is True
+            assert fc["values"] == []
 
     def test_under_7_days_uses_daily_mean_and_limited_history(self) -> None:
         resp = client.post(

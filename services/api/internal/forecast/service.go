@@ -157,8 +157,8 @@ func (s *Service) ForecastShop(ctx context.Context, shopID int64) (ShopRunSummar
 			}
 		}
 
-		// Skip products with neither expected_weekly_sales nor any sales (needs_more_sales).
-		if len(units) == 0 && expPtr == nil {
+		// Skip products with neither positive expected_weekly_sales nor any sales (needs_more_sales).
+		if len(units) == 0 && (expPtr == nil || *expPtr <= 0) {
 			continue
 		}
 
@@ -217,6 +217,9 @@ func (s *Service) ForecastShop(ctx context.Context, shopID int64) (ShopRunSummar
 			returned := make(map[int64]bool, len(mlResp.Forecasts))
 			for _, pf := range mlResp.Forecasts {
 				returned[pf.ProductID] = true
+				if pf.Method == "needs_more_sales" || len(pf.Values) == 0 {
+					continue
+				}
 				rows, buildErr := buildUpsertParams(pf.ProductID, pf.Method, modelVer, shopToday, pf.Values)
 				if buildErr != nil {
 					return summary, buildErr

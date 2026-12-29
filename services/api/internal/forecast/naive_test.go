@@ -47,3 +47,18 @@ func TestFR7_TR9_SeasonalNaiveSharedVectors(t *testing.T) {
 		})
 	}
 }
+
+func TestFR7_E09S2_FallbackNeedsMoreSales(t *testing.T) {
+	vals, method, limited, ok := forecast.FallbackProductForecast(nil, nil, 7)
+	require.False(t, ok)
+	require.True(t, limited)
+	require.Equal(t, "needs_more_sales", method)
+	require.Empty(t, vals)
+
+	zero := 0.0
+	vals, method, limited, ok = forecast.FallbackProductForecast(nil, &zero, 7)
+	require.False(t, ok)
+	require.True(t, limited)
+	require.Equal(t, "needs_more_sales", method)
+	require.Empty(t, vals)
+}
