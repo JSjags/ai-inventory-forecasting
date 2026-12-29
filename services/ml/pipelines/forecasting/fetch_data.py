@@ -15,6 +15,8 @@ import hashlib
 import importlib
 import json
 import os
+import shutil
+import subprocess
 import zipfile
 from collections.abc import Sequence
 from pathlib import Path
@@ -46,8 +48,26 @@ def resolve_data_dir(data_dir: Path | None = None) -> Path:
     return Path(__file__).resolve().parents[2] / "data"
 
 
-def has_kaggle_credentials(kaggle_json_path: Path | None = None) -> bool:
-    """Return True if Kaggle credentials exist in env vars or ``~/.kaggle/kaggle.json``."""
+def has_kaggle_credentials(
+    kaggle_json_path: Path | None = None,
+    access_token_path: Path | None = None,
+) -> bool:
+    """Return True if Kaggle creds exist in env vars, access_token, or kaggle.json."""
+    if os.environ.get("KAGGLE_API_TOKEN", "").strip():
+        return True
+
+    token_path = (
+        access_token_path
+        if access_token_path is not None
+        else Path.home() / ".kaggle" / "access_token"
+    )
+    if token_path.is_file():
+        try:
+            if token_path.read_text(encoding="utf-8").strip():
+                return True
+        except OSError:
+            pass
+
     username = os.environ.get("KAGGLE_USERNAME", "").strip()
     key = os.environ.get("KAGGLE_KEY", "").strip()
     if username and key:
@@ -150,6 +170,28 @@ def _safe_extract_zip(archive_path: Path, dest_dir: Path) -> list[Path]:
     return extracted
 
 
+def _extract_7z_archives(raw_dir: Path) -> None:
+    """Decompress Favorita ``*.csv.7z`` archives into ``raw_dir`` using ``7zz`` or ``7z``."""
+    seven_z_files = sorted(raw_dir.glob("*.7z"))
+    if not seven_z_files:
+        return
+    seven_z_bin = shutil.which("7zz") or shutil.which("7z")
+    if seven_z_bin is None:
+        msg = (
+            "Found .7z archives in raw data directory, but neither '7zz' nor '7z' is installed. "
+            "Install sevenzip (e.g. `brew install sevenzip`) and re-run."
+        )
+        raise RuntimeError(msg)
+    for archive in seven_z_files:
+        expected_csv = raw_dir / archive.stem
+        if expected_csv.is_file():
+            continue
+        subprocess.run(  # noqa: S603
+            [seven_z_bin, "x", "-y", f"-o{raw_dir}", str(archive)],
+            check=True,
+        )
+
+
 def download_favorita(
     raw_dir: Path,
     *,
@@ -159,15 +201,17 @@ def download_favorita(
 ) -> dict[str, Any]:
     """Download Corporacion Favorita competition files via the Kaggle API and write a manifest.
 
-    Requires Kaggle credentials (``KAGGLE_USERNAME``/``KAGGLE_KEY`` or
-    ``~/.kaggle/kaggle.json``), accepted competition rules (OPEN_QUESTIONS D2),
-    and the optional ``data`` dependency group (``uv sync --extra data``).
+    Requires Kaggle credentials (``KAGGLE_API_TOKEN``, ``~/.kaggle/access_token``,
+    ``KAGGLE_USERNAME``/``KAGGLE_KEY``, or ``~/.kaggle/kaggle.json``), accepted
+    competition rules (OPEN_QUESTIONS D2), and the optional ``data`` dependency
+    group (``uv sync --extra data``).
     """
     if not has_kaggle_credentials(kaggle_json_path=kaggle_json_path):
         msg = (
-            "Kaggle credentials not found. Set KAGGLE_USERNAME and KAGGLE_KEY in your "
-            "environment or create ~/.kaggle/kaggle.json, and ensure you have accepted "
-            f"the '{competition}' competition rules on Kaggle (see services/ml/data/README.md)."
+            "Kaggle credentials not found. Set KAGGLE_API_TOKEN / ~/.kaggle/access_token "
+            "or KAGGLE_USERNAME and KAGGLE_KEY / ~/.kaggle/kaggle.json, and ensure you have "
+            f"accepted the '{competition}' competition rules on Kaggle "
+            "(see services/ml/data/README.md)."
         )
         raise RuntimeError(msg)
 
@@ -188,6 +232,7 @@ def download_favorita(
     if unzip:
         for zip_path in sorted(raw_dir.glob("*.zip")):
             _safe_extract_zip(zip_path, raw_dir)
+        _extract_7z_archives(raw_dir)
 
     return write_manifest(raw_dir, competition=competition)
 

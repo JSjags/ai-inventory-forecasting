@@ -34,7 +34,9 @@ __pycache__/
 
 # data and models (ADR-014)
 services/ml/data/raw/*
+!services/ml/data/raw/MANIFEST.json
 services/ml/data/processed/*
+!services/ml/data/processed/subset_report.json
 services/ml/data/notes/*
 !services/ml/data/notes/ANNOTATION_GUIDELINES.md
 !services/ml/data/notes/INFORMATION_SHEET.md
@@ -42,7 +44,8 @@ services/ml/data/notes/*
 !services/ml/data/notes/label_studio_config.xml
 !services/ml/data/notes/MANIFEST.json
 !services/ml/data/**/.gitkeep
-services/ml/models/*
+services/ml/models/**
+!services/ml/models/
 !services/ml/models/*/
 !services/ml/models/*/*/
 !services/ml/models/**/manifest.json

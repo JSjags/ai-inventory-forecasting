@@ -1,0 +1,75 @@
+{
+  "competition": "favorita-grocery-sales-forecasting",
+  "dataset_sha256": "dc696a8fedcd992030a0573458cc86cc8bc17167a40ec34355672d6c2000211a",
+  "file_count": 17,
+  "files": {
+    "favorita-grocery-sales-forecasting.zip": {
+      "sha256": "dfd22643758ca70d61874f79f9a4065a2d3e964fd012c6481796f5fa086d46af",
+      "size_bytes": 480014675
+    },
+    "holidays_events.csv": {
+      "sha256": "81a183d6c4d691b57f84a0fde6bbf734a5b3c36a74b97378bf33a592648e2999",
+      "size_bytes": 22309
+    },
+    "holidays_events.csv.7z": {
+      "sha256": "1d514622ed75f2fa28e8cc5cba40953fb6c5df9e55eac88bdef1cccfa226ce5c",
+      "size_bytes": 1898
+    },
+    "items.csv": {
+      "sha256": "1efd8295f52c8531ec5bf6c3de37228a56bad2f2c653e79c4869baaf637edcc6",
+      "size_bytes": 101841
+    },
+    "items.csv.7z": {
+      "sha256": "80d5bc389b4a89251697a0c92a160feecb8e1d38bc1ffb81de3aa1faf58f30e3",
+      "size_bytes": 14315
+    },
+    "oil.csv": {
+      "sha256": "944b23b857580f9d804399346fd3ed69bffcb7facfd98c55fdb408b8d057cca7",
+      "size_bytes": 20580
+    },
+    "oil.csv.7z": {
+      "sha256": "1c71799ea0a32a9b32743135f59d335ad0eb24947fd186cd215341ab31b85bb9",
+      "size_bytes": 3762
+    },
+    "sample_submission.csv": {
+      "sha256": "50b93078008e68bdd0818b18ca2493c23e7ad7e2c506b2b263c3347dad1d77db",
+      "size_bytes": 40445582
+    },
+    "sample_submission.csv.7z": {
+      "sha256": "c5ef726c61509dcea74f9dc463e4eeb33feefd32fc546069cb787142b34daee0",
+      "size_bytes": 666528
+    },
+    "stores.csv": {
+      "sha256": "af503b2bce11d7906d249f81cc0598f10e2addcc9f6c59aa2d95c9f2652c296b",
+      "size_bytes": 1387
+    },
+    "stores.csv.7z": {
+      "sha256": "eb82e34b2e51fff66e3fdd04885db1125fe1d5de8ebb102546f29741c3b9fee4",
+      "size_bytes": 648
+    },
+    "test.csv": {
+      "sha256": "b9d3bef11ca9b058bdd4c1fa3a69b8a595f4ef39983051eb5ab416e255f13ae6",
+      "size_bytes": 126163026
+    },
+    "test.csv.7z": {
+      "sha256": "ef20570313bcf3bcef8ff66203409fa42082db04eb94e67d386c89296c5b5f90",
+      "size_bytes": 4885065
+    },
+    "train.csv": {
+      "sha256": "ccf4236a6b58b0db937b8c5006a0ad8fffef6acd06bed1c10cd5cd4d68d93248",
+      "size_bytes": 4997452288
+    },
+    "train.csv.7z": {
+      "sha256": "7d14532d53b12f5e5e69f2dec72ff081bfa6081dc59ad4ca4fa030c7a7a3cce1",
+      "size_bytes": 474092593
+    },
+    "transactions.csv": {
+      "sha256": "e116384a6981af74932832436aa2f6a43121f77ca81accc44e3a5160158ca03c",
+      "size_bytes": 1552637
+    },
+    "transactions.csv.7z": {
+      "sha256": "ec2e21c10b7d3f9b4c856858a245e9dbfbb8ca68d6d28f669857102892d270d4",
+      "size_bytes": 219499
+    }
+  }
+}

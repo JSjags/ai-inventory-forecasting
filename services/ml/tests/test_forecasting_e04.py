@@ -510,19 +510,59 @@ def test_tr10_baseline_run_record_and_manifest(
     write_manifest(raw_dir)
     assert manifest_path.read_text(encoding="utf-8") == first_manifest_text
 
-    # Credential detection checks env vars and ~/.kaggle/kaggle.json
+    # Credential detection checks KAGGLE_API_TOKEN, access_token, env vars, and kaggle.json
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
     monkeypatch.delenv("KAGGLE_USERNAME", raising=False)
     monkeypatch.delenv("KAGGLE_KEY", raising=False)
     missing_json = tmp_path / "missing_kaggle.json"
-    assert has_kaggle_credentials(kaggle_json_path=missing_json) is False
+    missing_token = tmp_path / "missing_access_token"
+    assert (
+        has_kaggle_credentials(
+            kaggle_json_path=missing_json,
+            access_token_path=missing_token,
+        )
+        is False
+    )
+
+    fake_token = tmp_path / "access_token"
+    fake_token.write_text("KGAT_example_token\n", encoding="utf-8")
+    assert (
+        has_kaggle_credentials(
+            kaggle_json_path=missing_json,
+            access_token_path=fake_token,
+        )
+        is True
+    )
 
     fake_kaggle_json = tmp_path / "kaggle.json"
     fake_kaggle_json.write_text('{"username": "jesse", "key": "secret-token"}', encoding="utf-8")
-    assert has_kaggle_credentials(kaggle_json_path=fake_kaggle_json) is True
+    assert (
+        has_kaggle_credentials(
+            kaggle_json_path=fake_kaggle_json,
+            access_token_path=missing_token,
+        )
+        is True
+    )
+
+    monkeypatch.setenv("KAGGLE_API_TOKEN", "KGAT_env_token")
+    assert (
+        has_kaggle_credentials(
+            kaggle_json_path=missing_json,
+            access_token_path=missing_token,
+        )
+        is True
+    )
+    monkeypatch.delenv("KAGGLE_API_TOKEN", raising=False)
 
     monkeypatch.setenv("KAGGLE_USERNAME", "jesse")
     monkeypatch.setenv("KAGGLE_KEY", "secret-token")
-    assert has_kaggle_credentials(kaggle_json_path=missing_json) is True
+    assert (
+        has_kaggle_credentials(
+            kaggle_json_path=missing_json,
+            access_token_path=missing_token,
+        )
+        is True
+    )
 
     # 2. Baseline validation run record (TR10) with GLOBAL_SEED
     monkeypatch.setenv("GLOBAL_SEED", "42")

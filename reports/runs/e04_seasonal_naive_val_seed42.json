@@ -1,0 +1,63 @@
+{
+  "data_hash": "a953711262a4495f3b3713449df810cab6aeddd3bfbfb0e187831f59381d0391",
+  "date_ranges": {
+    "origins": [
+      "2017-04-15",
+      "2017-04-22",
+      "2017-04-29",
+      "2017-05-06",
+      "2017-05-13",
+      "2017-05-20",
+      "2017-05-27"
+    ],
+    "train": [
+      "2015-01-01",
+      "2017-04-15"
+    ],
+    "val": [
+      "2017-04-16",
+      "2017-06-15"
+    ]
+  },
+  "git_commit": "14d479eb0e7e88de41f532755f593cfb497b27f2",
+  "item_count": 100,
+  "library_versions": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "prophet": "1.6.0",
+    "pyarrow": "22.0.0",
+    "python": "3.12.16",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1"
+  },
+  "model": "seasonal_naive",
+  "pipeline": "pipelines.forecasting.baseline",
+  "predictions_csv": "/Volumes/Mac Storage/Projects/miva/ai-inventory-forecasting/reports/forecast/e04_seasonal_naive_val_seed42.csv",
+  "run_id": "e04_seasonal_naive_val_seed42",
+  "scores": {
+    "horizon_1_7": {
+      "mae": 18.81408163265306,
+      "n_closed_excluded": 0,
+      "n_evaluated": 4900,
+      "rmse": 35.106023089248616
+    },
+    "horizon_8_14": {
+      "mae": 19.287551020408163,
+      "n_closed_excluded": 0,
+      "n_evaluated": 4900,
+      "rmse": 36.93479361783191
+    },
+    "n_closed_excluded": 0,
+    "n_evaluated": 9800,
+    "val_mae": 19.05081632653061,
+    "val_rmse": 36.03201241073481
+  },
+  "seed": 42,
+  "settings": {
+    "horizon": 14,
+    "season_length": 7,
+    "step_days": 7
+  },
+  "split": "val"
+}

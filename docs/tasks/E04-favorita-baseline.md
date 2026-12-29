@@ -15,7 +15,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I want the raw Favorita files in a known place, so that every run starts from the same data.*
 
-- [ ] `make fetch-data` downloads via Kaggle CLI into `services/ml/data/raw/` (needs D2: token and rules accepted); checksums recorded in `data/MANIFEST.json` *(code & offline manifest test ready; awaiting Jesse's Kaggle run)*
+- [x] `make fetch-data` downloads via Kaggle CLI into `services/ml/data/raw/` (needs D2: token and rules accepted); checksums recorded in `services/ml/data/raw/MANIFEST.json` (17 files, `dataset_sha256=dc696a8fedcd...`)
 - [x] Raw and processed data are gitignored; README in `data/` explains how to recreate them
 
 ## E04-S2 Subset and cleaning
@@ -24,7 +24,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 - [x] `python -m pipelines.forecasting.make_subset` selects the median store, six families, 2015-01-01..2017-08-15, items with sales on at least 80% of days, top 100 by units
 - [x] Missing dates zero-filled; negatives set to 0; promotion NaN = 0; closed days (zero store transactions) flagged; four-week post-earthquake flag from 2016-04-16; pay-day flag
-- [ ] Output Parquet `data/processed/favorita_100.parquet` plus `subset_report.json` (store id, item ids, row counts, % zero days) *(generator implemented; awaiting real Favorita run)*
+- [x] Output Parquet `data/processed/favorita_100.parquet` plus `subset_report.json` (store 43, 100 items, 95,800 rows, 7.42% zero-sales days)
 - [x] Unit tests on a tiny synthetic frame cover each cleaning rule
 
 ## E04-S3 Split and baseline
@@ -34,7 +34,7 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 - [x] Split exactly per Table 3.9 (train to 2017-04-15, validation 61 days, test 61 days); test accessible only through `final_eval` guard
 - [x] Rolling origin: new 14-day forecast every 7 days, last origin leaves all 14 days inside the period; closed days excluded from errors
 - [x] `metrics.py` implements MAE and RMSE (Eq 2.4, 2.5) with tests against hand-computed values
-- [ ] Seasonal naive (Eq 2.6, m=7) produces validation MAE and RMSE; run record JSON written to `reports/runs/` with seed, date ranges, git commit *(script & synthetic test ready; awaiting real Favorita run)*
+- [x] Seasonal naive (Eq 2.6, m=7) produces validation MAE (`19.0508`) and RMSE (`36.0320`); run record JSON written to `reports/runs/e04_seasonal_naive_val_seed42.json` with seed, date ranges, git commit
 - [x] Feature builder test proves no feature reads data after the forecast origin (leakage test)
 
 ## Docs to update when this epic changes anything
