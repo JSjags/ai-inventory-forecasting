@@ -37,6 +37,28 @@ export function DashboardSkeleton({
         ))}
       </section>
 
+      {/* 2x2 Shop Intelligence & Trends analytics deck skeleton */}
+      <section className="analytics-grid" aria-hidden="true">
+        {[0, 1, 2, 3].map((i) => (
+          <article key={i} className="card analytics-card skel-card">
+            <div className="analytics-card-head">
+              <div style={{ flex: 1 }}>
+                <div className="skel skel-line" style={{ width: 96, height: 10 }} />
+                <div
+                  className="skel skel-line"
+                  style={{ width: 168, height: 18, marginTop: 8 }}
+                />
+              </div>
+              <div className="skel skel-pill" style={{ width: 84, height: 28 }} />
+            </div>
+            <div
+              className="skel"
+              style={{ width: "100%", height: 150, marginTop: 10 }}
+            />
+          </article>
+        ))}
+      </section>
+
       {/* Urgent Restock Advice card skeleton */}
       <section className="card form-stack" aria-hidden="true">
         <div className="card-header" style={{ marginBottom: 0 }}>

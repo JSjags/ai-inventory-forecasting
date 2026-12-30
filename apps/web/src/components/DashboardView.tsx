@@ -27,6 +27,7 @@ import { ForecastSparkline } from "./ForecastSparkline";
 import { LandingPage } from "./LandingPage";
 import { useOnlineStatus } from "./NetworkStatusBadge";
 import { useOptionalOutboxSync } from "./OutboxProvider";
+import { OverviewAnalytics } from "./OverviewAnalytics";
 import { RecommendationCard } from "./RecommendationCard";
 import { DashboardSkeleton } from "./Skeletons";
 
@@ -517,6 +518,8 @@ export function DashboardView() {
               </p>
             </article>
           </section>
+
+          <OverviewAnalytics dashboard={dashboard} />
 
           <section
             className="card page-stack"
