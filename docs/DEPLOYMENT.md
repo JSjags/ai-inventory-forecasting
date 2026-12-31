@@ -72,6 +72,12 @@ GitHub Actions scheduled workflow (`.github/workflows/nightly.yml`, to be added 
 
 Confirm HTTPS URL installs on a real Android phone in Chrome; warm the API and DB; seed the demo shop (`make seed-demo`); run `make smoke` (health, login, one note, dashboard); print SUS sheets; have the laptop fallback running.
 
+### 8.1 Verified real-device & NFR2 record (31 Dec 2026)
+
+- **Real low-cost Android device (NFR7, E11-S5, E12-S4):** Verified on **Xiaomi Redmi Note 12** in **Google Chrome** over live HTTPS (`make tunnel`). The SabiStock PWA installed cleanly to the Home Screen and ran end-to-end across Overview, Products, Notes, and Restock (live phone testing also surfaced and resolved a mobile scroll-into-view UX gap when opening queued drafts via `Open above`, fixed in `93dc127`).
+- **Throttled mobile Lighthouse (`reports/lighthouse/mobile_audit.json`):** Performance `88`, Accessibility `100`, Best Practices `96`, SEO `100`, TBT `20 ms`, CLS `0`.
+- **Extraction latency on serving machine (NFR2, `scripts/bench_extract_latency.py` → `reports/tests/extraction_latency.{json,csv}`):** Across 30 illustrative English, Nigerian Pidgin, and mixed notes (after 3 warm-up calls) through `POST /api/v1/notes` → internal FastAPI `/extract` → PostgreSQL in `ML_MODE=mock` on the Apple Silicon serving machine: `min 1.26 ms`, `mean 1.54 ms`, `p50 1.53 ms`, `p95 1.90 ms`, `p99 2.16 ms`, `max 2.26 ms` (well below the `< 2000 ms` NFR2 threshold). Re-run `python3 scripts/bench_extract_latency.py` after `E07` releases trained AfroXLMR weights with `ML_MODE=model`.
+
 ## Sources checked 9 Dec 2026
 
 - Render free instances: https://render.com/docs/free ; spin-down FAQ: https://render.com/articles/do-render-apps-sleep-or-have-cold-starts

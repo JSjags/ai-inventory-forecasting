@@ -36,9 +36,9 @@ How to work an epic: read AGENTS.md, take the first unchecked story, finish all 
 
 *As the researcher, I verify NFR2, NFR5, NFR7.*
 
-- [ ] Extraction latency measured on the serving machine and recorded
+- [x] Extraction latency measured on the serving machine and recorded (`scripts/bench_extract_latency.py` -> `reports/tests/extraction_latency.{json,csv}`: 30 notes, p50 `1.53 ms`, p95 `1.90 ms`, max `2.26 ms` < `2000 ms` NFR2 target in `ML_MODE=mock`; re-run after E07 AfroXLMR release)
 - [x] Config test proves the LLM client is disabled when `APP_ENV=production`; network capture shows no outbound LLM calls
-- [ ] Install and use on a real low-cost Android phone in Chrome; Lighthouse report saved
+- [x] Install and use on a real low-cost Android phone in Chrome; Lighthouse report saved (Xiaomi Redmi Note 12, Google Chrome, PWA installed to Home Screen via `make tunnel` HTTPS on 31 Dec 2026; mobile Lighthouse saved at `reports/lighthouse/mobile_audit.json` — Performance 88, Accessibility 100, Best Practices 96, SEO 100)
 
 ## Docs to update when this epic changes anything
 

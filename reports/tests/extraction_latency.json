@@ -1,0 +1,23 @@
+{
+  "recorded_at_utc": "2026-12-31T16:54:25.450143+00:00",
+  "requirement": "NFR2",
+  "target_ms": 2000.0,
+  "serving_machine": {
+    "os": "Darwin",
+    "release": "27.2.0",
+    "arch": "arm64",
+    "api_url": "http://localhost:8080",
+    "ml_mode": "mock",
+    "model_versions": []
+  },
+  "samples": 30,
+  "warmup_calls": 3,
+  "min_ms": 1.26,
+  "mean_ms": 1.54,
+  "p50_ms": 1.53,
+  "p95_ms": 1.9,
+  "p99_ms": 2.16,
+  "max_ms": 2.26,
+  "pass_nfr2": true,
+  "note": "Measured end-to-end (Go API -> internal FastAPI /extract -> PostgreSQL draft) on the Docker Compose serving machine. Re-run after E07 AfroXLMR release with ML_MODE=model."
+}

@@ -62,4 +62,4 @@ Path-filtered jobs (`dorny/paths-filter`) run on push/PR to `main` (and all jobs
 
 ## 6. Evidence for Chapter Four
 
-Keep: the filled Table 3.11 (`functional_results.csv`), `go test`/`pytest` summaries, the run-record JSON for each experiment, the SUS participant CSV (participant codes only), screenshots of the confirmation and dashboard screens, the Lighthouse report. See THESIS_MAPPING.md.
+Keep: the filled Table 3.11 (`reports/tests/functional_results.csv`), extraction latency measurements (`reports/tests/extraction_latency.json` & `.csv`, NFR2; re-run with `ML_MODE=model` after E07 AfroXLMR release), `go test`/`pytest` summaries, the run-record JSON for each experiment, the SUS participant CSV (participant codes only), screenshots of the confirmation and dashboard screens, the throttled mobile Lighthouse report (`reports/lighthouse/mobile_audit.json`), and the real-device Android Chrome PWA install record (Xiaomi Redmi Note 12, verified 31 Dec 2026). See THESIS_MAPPING.md.
