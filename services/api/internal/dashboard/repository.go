@@ -32,3 +32,11 @@ func (r *Repository) ListLatestForecasts(ctx context.Context, shopID int64, asOf
 func (r *Repository) ListLastSaleDates(ctx context.Context, shopID int64) ([]sqlc.ListLastSaleDatesForShopRow, error) {
 	return r.store.Queries().ListLastSaleDatesForShop(ctx, shopID)
 }
+
+// ListDailySales returns chronological daily summed base-unit sales for one product in shopID.
+func (r *Repository) ListDailySales(ctx context.Context, shopID, productID int64) ([]sqlc.ListDailySalesForProductRow, error) {
+	return r.store.Queries().ListDailySalesForProduct(ctx, sqlc.ListDailySalesForProductParams{
+		ShopID:    shopID,
+		ProductID: pgtype.Int8{Int64: productID, Valid: true},
+	})
+}

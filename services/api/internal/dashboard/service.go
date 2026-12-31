@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/forecast"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/products"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/restock"
 	"github.com/JSjags/ai-inventory-forecasting/services/api/internal/stock"
@@ -127,16 +128,43 @@ func (s *Service) Get(ctx context.Context, shopID int64) (Response, error) {
 	needsMoreSales := make([]int64, 0)
 	for _, p := range prods {
 		meta, hasSales := salesByPID[p.ProductID]
+		isSlowMoving := false
+		isNeedsMoreSales := false
 		if !hasSales || meta.count == 0 {
-			if p.ExpectedWeeklySales == nil {
+			if p.ExpectedWeeklySales == nil || *p.ExpectedWeeklySales <= 0 {
 				needsMoreSales = append(needsMoreSales, p.ProductID)
+				isNeedsMoreSales = true
 			}
-			continue
+		} else {
+			lastDay := time.Date(meta.lastDate.Year(), meta.lastDate.Month(), meta.lastDate.Day(), 0, 0, 0, 0, time.UTC)
+			daysSince := int(today.Sub(lastDay).Hours() / 24)
+			if daysSince >= 28 {
+				slowMoving = append(slowMoving, p.ProductID)
+				isSlowMoving = true
+			}
 		}
-		lastDay := time.Date(meta.lastDate.Year(), meta.lastDate.Month(), meta.lastDate.Day(), 0, 0, 0, 0, time.UTC)
-		daysSince := int(today.Sub(lastDay).Hours() / 24)
-		if daysSince >= 28 {
-			slowMoving = append(slowMoving, p.ProductID)
+
+		// If the nightly forecast job has not written rows for this product yet,
+		// synthesize an immediate 7-day cold-start forecast per thesis 3.6.1 so new
+		// products with expected_weekly_sales or fresh sales appear on Overview immediately.
+		if _, hasStored := byPID[p.ProductID]; !hasStored && !isSlowMoving && !isNeedsMoreSales {
+			var units []float64
+			if hasSales && meta.count > 0 {
+				dailyRows, salesErr := s.repo.ListDailySales(ctx, shopID, p.ProductID)
+				if salesErr != nil {
+					return Response{}, fmt.Errorf("dashboard daily sales for product %d: %w", p.ProductID, salesErr)
+				}
+				_, units = forecast.BuildZeroFilledSeries(dailyRows, today)
+			}
+			vals, method, _, ok := forecast.FallbackProductForecast(units, p.ExpectedWeeklySales, 7)
+			if ok && len(vals) > 0 {
+				byPID[p.ProductID] = len(forecasts)
+				forecasts = append(forecasts, ForecastSeriesResponse{
+					ProductID: p.ProductID,
+					ModelName: method,
+					Values:    vals,
+				})
+			}
 		}
 	}
 

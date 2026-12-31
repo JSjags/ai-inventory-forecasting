@@ -64,7 +64,7 @@ func TestFR9_DashboardSummaryAndEdgeLists(t *testing.T) {
 	require.NoError(t, goose.SetDialect("postgres"))
 	require.NoError(t, goose.Up(sqlDB, migDir))
 
-	var userID, shopID, activeID, slowID, newID int64
+	var userID, shopID, activeID, slowID, newID, coldStartID int64
 	require.NoError(t, sqlDB.QueryRowContext(ctx,
 		`INSERT INTO users (name, email, password_hash) VALUES ('Trader', 'dash@example.test', 'hash') RETURNING user_id`,
 	).Scan(&userID))
@@ -91,6 +91,12 @@ func TestFR9_DashboardSummaryAndEdgeLists(t *testing.T) {
 		 VALUES ($1, 'Brand New Item', 'pack', 500, 700, 10, 10) RETURNING product_id`,
 		shopID,
 	).Scan(&newID))
+	// Product 4: no sales yet, no nightly forecast row, but expected_weekly_sales=28 -> immediate 7-day cold-start forecast (4/day).
+	require.NoError(t, sqlDB.QueryRowContext(ctx,
+		`INSERT INTO products (shop_id, name, unit, cost_price, selling_price, opening_stock, stock_on_hand, expected_weekly_sales)
+		 VALUES ($1, 'Gino Tomato', 'sachet', 120, 150, 40, 40, 28) RETURNING product_id`,
+		shopID,
+	).Scan(&coldStartID))
 
 	today := time.Date(2026, 12, 28, 12, 0, 0, 0, time.UTC)
 
@@ -155,11 +161,14 @@ func TestFR9_DashboardSummaryAndEdgeLists(t *testing.T) {
 
 	var body dashboard.Response
 	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
-	require.Len(t, body.Products, 3)
+	require.Len(t, body.Products, 4)
 	require.Len(t, body.RecentTransactions, 2)
-	require.Len(t, body.Forecasts, 1)
+	require.Len(t, body.Forecasts, 2)
 	require.Equal(t, activeID, body.Forecasts[0].ProductID)
 	require.Equal(t, []float64{5, 4, 4, 5, 6, 7, 5, 4, 4}, body.Forecasts[0].Values)
+	require.Equal(t, coldStartID, body.Forecasts[1].ProductID)
+	require.Equal(t, "expected_weekly", body.Forecasts[1].ModelName)
+	require.Equal(t, []float64{4, 4, 4, 4, 4, 4, 4}, body.Forecasts[1].Values)
 	require.Len(t, body.RestockList, 1)
 	require.Equal(t, []int64{slowID}, body.SlowMovingProductIDs)
 	require.Equal(t, []int64{newID}, body.NeedsMoreSalesIDs)
