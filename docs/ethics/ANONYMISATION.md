@@ -1,7 +1,7 @@
 # Anonymisation and Data-Handling SOP
 
 **Project:** AI-Powered Multilingual Inventory Forecasting and Restock Recommendation System for Small Retail Businesses  
-**Researcher:** Jesse Abuaja (BSc Computer Science, Miva Open University)  
+**Researcher:** Jesse Abuaja (BSc Computer Science, Miva Open University | Reg. No.: `30119163` | Matric No.: `2024/A/CSC/0143`)  
 **Supervisor:** Dr. Atanda Oladayo Gbenga  
 **Traces to:** Thesis Section 3.9, NFR5, `docs/SECURITY.md` §2, `docs/MULTILINGUAL.md` §6, `docs/tasks/E06-notes-dataset.md` (E06-S1), `docs/tasks/E13-usability-study.md`  
 **Legal Framework:** Nigeria Data Protection Act (NDPA) 2023 (Federal Republic of Nigeria, 2023)

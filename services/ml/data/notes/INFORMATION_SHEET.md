@@ -2,7 +2,7 @@
 
 **Project Title:** AI-Powered Multilingual Inventory Forecasting and Restock Recommendation System for Small Retail Businesses  
 **Institution:** Miva Open University, BSc Computer Science (Final Year Project)  
-**Researcher:** Jesse Abuaja  
+**Researcher:** Jesse Abuaja (Student Reg. No.: `30119163` | Matric No.: `2024/A/CSC/0143`)  
 **Researcher Contact:** `+234 704 562 1414` | `jesse.abuaja@miva.edu.ng`  
 **Project Supervisor:** Dr. Atanda Oladayo Gbenga (`atanda.gbenga@miva.edu.ng`)  
 **Document Version / Date:** `v1.1 (31 December 2026)`
