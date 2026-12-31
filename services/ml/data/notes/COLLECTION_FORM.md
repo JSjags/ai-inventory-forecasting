@@ -1,4 +1,4 @@
-# Trader Note Collection Form (Zero-PII Template — E06-S3)
+# Trader Note Collection Form (Zero-PII Template, E06-S3)
 
 > **Ethics Gate (Thesis §3.9):** Do **not** share this form or collect any notes from traders until **Dr. Atanda Oladayo Gbenga** has approved the study design and consent form (`docs/ethics/APPROVAL.md`), and each participant has read the Information Sheet and signed `CONSENT_FORM.md`.
 
@@ -10,7 +10,7 @@ Use this template to create a 2-minute **Google Form** (turn **OFF** "Collect em
 
 **Title:** Provision Shop Daily Notes (Anonymous Research Collection)  
 **Description:**  
-Thank you for taking part in this Miva Open University BSc Computer Science study. Please type **about 10 recent sales, purchases, or shop expense notes** the way you normally write them on paper or WhatsApp — in **English, Nigerian Pidgin, or a mix of both**.  
+Thank you for taking part in this Miva Open University BSc Computer Science study. Please type **about 10 recent sales, purchases, or shop expense notes** the way you normally write them on paper or WhatsApp, in **English, Nigerian Pidgin, or a mix of both**.  
 **Important:** Do **not** write your name, your shop's name, customer names, phone numbers, or your street address.
 
 ---
@@ -38,7 +38,7 @@ Thank you for taking part in this Miva Open University BSc Computer Science stud
 ## Post-Collection Anonymisation & Import Checklist
 
 1. Export responses as CSV into a password-protected local folder (never commit to git).
-2. Run the anonymisation pass per [ANONYMISATION.md](../../../../docs/ethics/ANONYMISATION.md) — strip any accidental customer name, phone number, or address.
+2. Run the anonymisation pass per [ANONYMISATION.md](../../../../docs/ethics/ANONYMISATION.md) to strip any accidental customer name, phone number, or address.
 3. Convert to JSONL (`{"note_id": "col_001", "text": "...", "language": "en|pcm|mixed", "source": "collected", "trader_id": "T01"}`) inside `services/ml/data/notes/collected.jsonl` (gitignored).
 4. Merge with `synthetic_*.jsonl` and run:
    ```bash

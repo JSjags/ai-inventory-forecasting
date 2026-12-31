@@ -110,14 +110,14 @@ Store each verified anonymised note in JSONL format with explicit consent metada
 Immediately and permanently delete the raw unscrubbed intake file from the Staging Quarantine folder (and empty trash / delete temporary form export copies) once the anonymised notes are verified and saved in `services/ml/data/notes/`.
 
 ### Step 7: Sharing with the Second Annotator (E06-S2 / E06-S5)
-- The second annotator (for the 30-note pilot and random 20% blind agreement sample) receives **only** the scrubbed note text and `note_id` — never raw intake files, never the Participant Code Key, and never consent forms.
+- The second annotator (for the 30-note pilot and random 20% blind agreement sample) receives **only** the scrubbed note text and `note_id`, never raw intake files, never the Participant Code Key, and never consent forms.
 - Transfer the blind sample via a password-protected file or private Label Studio instance, and ask the second annotator to delete their local copy once agreement scoring (`pipelines/notes/agreement.py`) is complete.
 
 ---
 
 ## 6. Verification Checklists
 
-### Checklist A — Before Any Note Enters `services/ml/data/notes/`
+### Checklist A: Before Any Note Enters `services/ml/data/notes/`
 - [ ] Supervisor approval is documented with date in `docs/ethics/APPROVAL.md`.
 - [ ] Signed `CONSENT_FORM.md` is filed in the separate Identity & Consent Store for this `participant_code`.
 - [ ] Manual line-by-line review completed: zero personal/trader names, customer/supplier names, phone numbers, emails, payment/account details, or exact shop names/addresses remain.
@@ -126,17 +126,17 @@ Immediately and permanently delete the raw unscrubbed intake file from the Stagi
 - [ ] `gemini_consent` and `retain_after_assessment` flags verified against the signed consent form (default `false`).
 - [ ] Raw/unscrubbed staging file permanently deleted.
 
-### Checklist B — Before Any Note Is Sent to the Offline Gemini (Free Tier) Comparison Experiment
-- [ ] Experiment runs **strictly offline** (`APP_ENV=experiment`, `LLM_COMPARISON_ENABLED=true` locally — **never** enabled in deployed/production mode, per `docs/SECURITY.md` §2 and NFR5).
+### Checklist B: Before Any Note Is Sent to the Offline Gemini (Free Tier) Comparison Experiment
+- [ ] Experiment runs **strictly offline** (`APP_ENV=experiment`, `LLM_COMPARISON_ENABLED=true` locally; **never** enabled in deployed/production mode, per `docs/SECURITY.md` §2 and NFR5).
 - [ ] Experiment loader programmatically enforces: `(source == "synthetic") OR (source == "collected" AND gemini_consent == true)`.
 - [ ] Outgoing API payload sends **only the anonymised note text** (never `participant_code`, never metadata, never consent records).
 - [ ] Pre-flight spot-check of the filtered dataset confirms zero non-consenting participant notes and zero PII.
 - [ ] Run record logs exact Gemini model version, test date(s), and note counts (synthetic vs. consenting collected).
 
-### Checklist C — Before Usability Session Data Enters `reports/usability/participants.csv`
+### Checklist C: Before Usability Session Data Enters `reports/usability/participants.csv`
 - [ ] Signed `CONSENT_FORM.md` is on file in the separate Identity & Consent Store for the participant code.
 - [ ] Session used the pre-loaded **demo shop** (no real shop financials or customer data entered).
-- [ ] `participants.csv` records participant code, task completion, task times, and SUS scores only — zero personal names or contact details.
+- [ ] `participants.csv` records participant code, task completion, task times, and SUS scores only, with zero personal names or contact details.
 - [ ] Free-text participant comments have been reviewed and scrubbed of any names, shop names, or exact locations.
 
 ---
