@@ -8,18 +8,18 @@ Legend: **Default** = what the repo does until you decide. **Blocks** = first ep
 
 | ID | Question | Thesis | Default used (as written) | Blocks | Decision |
 |---|---|---|---|---|---|
-| A1 | Notes split: ~200 English, ~200 Pidgin, ~100 mixed (total ~500; at least a third, ~170, collected)? | 3.5.5 | 200/200/100 | E06 | [ ] |
-| A2 | Near-duplicate threshold Jaccard 0.8 on word sets? | 3.5.5 | 0.8 | E06 | [ ] |
-| A3 | Who is the second annotator (labels a random 20% blind; pilot of 30)? | 3.5.5 | not named | E06 (needed by 13 Dec) | [ ] |
-| A4 | bcrypt cost 12? | 3.4.11 | 12 | E02 | [ ] |
-| A5 | Access token 15 minutes? | 3.4.11 | 15 | E02 | [ ] |
-| A6 | Refresh token 30 days? | 3.4.11 | 30 | E02 | [ ] |
-| A7 | Lockout: 5 failed logins within 15 minutes block 15 minutes? | 3.4.11 | 5 / 15 / 15 | E02 | [ ] |
-| A8 | Extraction seeds 42, 43, 44? | 3.6.2 | 42, 43, 44 | E07 | [ ] |
-| A9 | Forecasting seed 42? | 3.6.1 | 42 | E05 | [ ] |
-| A10 | Timeouts 5 s for `/extract`, 2 min for `/forecast` batch? Note NFR2 asks extraction under 2 s on the project server, so 5 s is the client limit, not the target. | 3.4.10, 3.4.11 | 5 s / 120 s | E08, E09 | [ ] |
-| A11 | Peak milk example figures (₦30,000 per carton, σe 2, forecasts 5,4,4,5,6,7,5,4,4) are "illustrative"; keep them as the unit-test vector? | 3.6.3 | yes | E10 | [ ] |
-| A12 | Likely-stockout rule for the sensitivity run: 2+ zero-sales open days, item sold on at least 95% of open days in training, replace by the mean of the same weekday over the previous 4 weeks? | 3.7.3 | as stated | E10 (first to be dropped) | [ ] |
+| A1 | Notes split: ~200 English, ~200 Pidgin, ~100 mixed (total ~500; at least a third, ~170, collected)? | 3.5.5 | 200/200/100 | E06 | [x] Confirmed as written (31 Dec 2026) |
+| A2 | Near-duplicate threshold Jaccard 0.8 on word sets? | 3.5.5 | 0.8 | E06 | [x] Confirmed as written (31 Dec 2026) |
+| A3 | Who is the second annotator (labels a random 20% blind; pilot of 30)? | 3.5.5 | not named | E06 (needed by 13 Dec) | [ ] Process confirmed (31 Dec 2026); person TBD |
+| A4 | bcrypt cost 12? | 3.4.11 | 12 | E02 | [x] Confirmed as written (31 Dec 2026) |
+| A5 | Access token 15 minutes? | 3.4.11 | 15 | E02 | [x] Confirmed as written (31 Dec 2026) |
+| A6 | Refresh token 30 days? | 3.4.11 | 30 | E02 | [x] Confirmed as written (31 Dec 2026) |
+| A7 | Lockout: 5 failed logins within 15 minutes block 15 minutes? | 3.4.11 | 5 / 15 / 15 | E02 | [x] Confirmed as written (31 Dec 2026) |
+| A8 | Extraction seeds 42, 43, 44? | 3.6.2 | 42, 43, 44 | E07 | [x] Confirmed as written (31 Dec 2026) |
+| A9 | Forecasting seed 42? | 3.6.1 | 42 | E05 | [x] Confirmed as written (31 Dec 2026) |
+| A10 | Timeouts 5 s for `/extract`, 2 min for `/forecast` batch? Note NFR2 asks extraction under 2 s on the project server, so 5 s is the client limit, not the target. | 3.4.10, 3.4.11 | 5 s / 120 s | E08, E09 | [x] Confirmed as written (31 Dec 2026) |
+| A11 | Peak milk example figures (₦30,000 per carton, σe 2, forecasts 5,4,4,5,6,7,5,4,4) are "illustrative"; keep them as the unit-test vector? | 3.6.3 | yes | E10 | [x] Confirmed as written (31 Dec 2026) |
+| A12 | Likely-stockout rule for the sensitivity run: 2+ zero-sales open days, item sold on at least 95% of open days in training, replace by the mean of the same weekday over the previous 4 weeks? | 3.7.3 | as stated | E10 (first to be dropped) | [x] Confirmed as written (31 Dec 2026) |
 
 ## B. Gaps and inconsistencies in the document (design additions are marked DERIVED)
 
