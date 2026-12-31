@@ -1641,11 +1641,11 @@ textarea {
 }
 
 .rec-message {
-  font-family: var(--font-display), var(--font-sans), sans-serif;
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
   color: var(--text-ink);
   word-break: break-word;
 }
@@ -3164,10 +3164,11 @@ textarea {
 }
 
 .analytics-big-num {
-  font-family: var(--font-display), sans-serif;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 1.55rem;
-  font-weight: 800;
-  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
   color: var(--text-ink);
 }
 
@@ -3665,4 +3666,11 @@ textarea {
   font-family: var(--font-mono), ui-monospace, monospace;
   font-weight: 700;
   text-transform: uppercase;
+}
+
+@media (min-width: 900px) {
+  .btn.mobile-only-cta,
+  .mobile-only-cta {
+    display: none;
+  }
 }

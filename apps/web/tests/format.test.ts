@@ -25,9 +25,14 @@ describe("formatNaira and display formatters", () => {
     );
   });
 
-  it("formats quantities cleanly with optional units", () => {
+  it("formats quantities cleanly with optional units and smart pluralisation", () => {
     expect(formatQuantity(4, "cartons")).toBe("4 cartons");
     expect(formatQuantity(2.5, "packs")).toBe("2.5 packs");
+    expect(formatQuantity(1, "bale")).toBe("1 bale");
+    expect(formatQuantity(2, "bale")).toBe("2 bales");
+    expect(formatQuantity(3, "box")).toBe("3 boxes");
+    expect(formatQuantity(0, "bag")).toBe("0 bags");
+    expect(formatQuantity(5, "kg")).toBe("5 kg");
     expect(formatQuantity(12)).toBe("12");
   });
 

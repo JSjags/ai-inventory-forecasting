@@ -24,8 +24,41 @@ export function formatNaira(
   return formatter.format(Number.isFinite(amount) ? amount : 0);
 }
 
+const INVARIANT_UNITS = new Set([
+  "kg",
+  "g",
+  "mg",
+  "l",
+  "ml",
+  "cl",
+  "oz",
+  "lb",
+  "pcs",
+  "doz",
+  "dz",
+]);
+
+function pluralizeUnit(quantity: number, rawUnit: string): string {
+  const trimmed = rawUnit.trim();
+  if (trimmed.length === 0 || Math.abs(quantity) === 1) {
+    return trimmed;
+  }
+
+  const lower = trimmed.toLowerCase();
+  if (INVARIANT_UNITS.has(lower) || lower.endsWith("s")) {
+    return trimmed;
+  }
+
+  if (/(?:x|ch|sh|z)$/i.test(trimmed)) {
+    return `${trimmed}es`;
+  }
+
+  return `${trimmed}s`;
+}
+
 /**
- * Formats a stock or order quantity cleanly without unnecessary trailing zeros.
+ * Formats a stock or order quantity cleanly without unnecessary trailing zeros,
+ * pluralising countable unit labels when quantity is not 1.
  */
 export function formatQuantity(
   quantity: number,
@@ -40,7 +73,7 @@ export function formatQuantity(
     return formattedNumber;
   }
 
-  return `${formattedNumber} ${unit.trim()}`;
+  return `${formattedNumber} ${pluralizeUnit(safeQuantity, unit)}`;
 }
 
 /**

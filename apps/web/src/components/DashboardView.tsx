@@ -401,7 +401,7 @@ export function DashboardView() {
             Stock levels, 7-day forecasts, recent sales, and what to buy next.
           </p>
         </div>
-        <Link href="/notes" className="btn btn--primary">
+        <Link href="/notes" className="btn btn--primary mobile-only-cta">
           + Record a Note
         </Link>
       </div>

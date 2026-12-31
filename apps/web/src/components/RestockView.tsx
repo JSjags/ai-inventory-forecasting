@@ -216,7 +216,7 @@ export function RestockView() {
             Order quantities and estimated Naira costs calculated on the server.
           </p>
         </div>
-        <Link href="/notes" className="btn btn--primary">
+        <Link href="/notes" className="btn btn--primary mobile-only-cta">
           + Record a Note
         </Link>
       </div>
