@@ -3,9 +3,9 @@
 **Project Title:** AI-Powered Multilingual Inventory Forecasting and Restock Recommendation System for Small Retail Businesses  
 **Institution:** Miva Open University — BSc Computer Science (Final Year Project)  
 **Researcher:** Jesse Abuaja  
-**Researcher Contact:** `[Insert Researcher Phone Number]` | `jesseabuaja@hotmail.com`  
-**Project Supervisor:** Dr. Atanda Oladayo Gbenga (`[Insert Supervisor Email]`)  
-**Document Version / Date:** `v1.0 — 15 December 2026`
+**Researcher Contact:** `+234 704 562 1414` | `jesseabuaja@hotmail.com`  
+**Project Supervisor:** Dr. Atanda Oladayo Gbenga (`atanda.gbenga@miva.edu.ng`)  
+**Document Version / Date:** `v1.1 — 31 December 2026`
 
 ---
 
@@ -83,7 +83,7 @@ As part of the research evaluation, the researcher compares the project's own lo
 ## 7. Data Storage, Retention, and Deletion
 
 - **Security:** All collected notes, usability records, and consent files are kept in password-protected storage and are never uploaded to public code repositories.
-- **Deletion after assessment (default):** After Miva Open University completes assessment of this final year project (`[Insert Expected Assessment Completion Date]`), all study data — including signed consent forms, the participant code list, usability records, and collected notes — will be permanently deleted, **except** as stated below.
+- **Deletion after assessment (default):** After Miva Open University completes assessment of this final year project (expected March 2027; project cycle ends 26 March 2027), all study data — including signed consent forms, the participant code list, usability records, and collected notes — will be permanently deleted, **except** as stated below.
 - **Optional retention of anonymised notes:** On the Consent Form, you have a separate optional choice to allow the researcher to keep **only your fully anonymised notes** (with all personal details removed and the link to your name permanently destroyed) after assessment for future academic research or benchmarking. If you tick **"NO"**, your anonymised notes will be deleted after assessment along with all other study data.
 
 ---
@@ -91,7 +91,7 @@ As part of the research evaluation, the researcher compares the project's own lo
 ## 8. Risks and Benefits
 
 - **Risks:** Taking part carries minimal risk. You do not share real shop bank accounts, passwords, or customer records, and the usability session uses a demo shop.
-- **Benefits:** There is no direct financial payment for taking part (`[Insert "None — participation is voluntary" or specify any supervisor-approved token]`). Your input will help improve how simple inventory tools are designed for small retail businesses in Nigeria.
+- **Benefits:** There is no direct financial payment for taking part (participation is voluntary). Your input will help improve how simple inventory tools are designed for small retail businesses in Nigeria.
 
 ---
 
@@ -99,8 +99,8 @@ As part of the research evaluation, the researcher compares the project's own lo
 
 If you have any questions before, during, or after the study, or if you wish to withdraw your data, please contact:
 
-- **Researcher:** Jesse Abuaja — `[Insert Researcher Phone Number]` | `jesseabuaja@hotmail.com`
-- **Project Supervisor:** Dr. Atanda Oladayo Gbenga — `[Insert Supervisor Email]`
+- **Researcher:** Jesse Abuaja — `+234 704 562 1414` | `jesseabuaja@hotmail.com`
+- **Project Supervisor:** Dr. Atanda Oladayo Gbenga — `atanda.gbenga@miva.edu.ng`
 
 ---
 

@@ -156,10 +156,10 @@ If a participant contacts the researcher to withdraw at any point:
 
 Aligned with **thesis Section 3.9** and **NDPA 2023** storage-limitation requirements:
 
-| Artefact | Storage Location | Retention Period | Action After Project Assessment (`[Insert Expected Assessment Completion Date]`) |
+| Artefact | Storage Location | Retention Period | Action After Project Assessment (expected 26 March 2027) |
 |---|---|---|---|
 | **Raw / unscrubbed intake notes** | Temporary password-protected staging | Same day only | Deleted immediately after Step 6 anonymisation verification. |
-| **Signed consent forms & Participant Code Key** | Separate locked / password-protected store (outside Git) | Until Miva Open University final assessment and grading completes (`[Insert Expected Assessment Completion Date]`, plus any required institutional audit window: `[Insert Window or "None"]`) | Permanently deleted (digital files securely erased; paper forms shredded). |
+| **Signed consent forms & Participant Code Key** | Separate locked / password-protected store (outside Git) | Until Miva Open University final assessment and grading completes (expected 26 March 2027, plus any required institutional audit window: None, unless otherwise specified by Miva Open University) | Permanently deleted (digital files securely erased; paper forms shredded). |
 | **Collected anonymised notes (`retain_after_assessment == false`)** | `services/ml/data/notes/` (password-protected, gitignored) | Until project assessment completes | Permanently deleted from local storage, backups, and Label Studio. |
 | **Collected anonymised notes (`retain_after_assessment == true`)** | `services/ml/data/notes/` (password-protected) | May be retained after assessment for future academic research/benchmarking | Strip or re-randomise `participant_code` after the Participant Code Key is destroyed so records are irreversibly anonymised with no link to any person. |
 | **Synthetic notes** | `services/ml/data/notes/` | Ongoing (no human participant data) | May be retained. |
