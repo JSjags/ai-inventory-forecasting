@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   apiClient,
   type ConfirmResult,
@@ -93,6 +93,7 @@ export function NotesWorkspace() {
   const queryClient = useQueryClient();
   const outbox = useOutboxSync();
   const composerRef = useRef<HTMLTextAreaElement | null>(null);
+  const reviewAnchorRef = useRef<HTMLDivElement | null>(null);
   const reviewSeqRef = useRef<number>(0);
 
   const [noteType, setNoteType] = useState<NoteType>("sale");
@@ -106,6 +107,7 @@ export function NotesWorkspace() {
   } | null>(null);
 
   const [activeReview, setActiveReview] = useState<ActiveReview | null>(null);
+  const [scrollReviewTick, setScrollReviewTick] = useState(0);
   const [confirmSuccess, setConfirmSuccess] =
     useState<ConfirmationSuccessBanner | null>(null);
   const [adjustingProduct, setAdjustingProduct] = useState<Product | null>(
@@ -402,7 +404,28 @@ export function NotesWorkspace() {
     composerRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
+  useEffect(() => {
+    if (!activeReview) {
+      return;
+    }
+    const frameId = window.requestAnimationFrame(() => {
+      reviewAnchorRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+    return () => window.cancelAnimationFrame(frameId);
+  }, [activeReview, scrollReviewTick]);
+
   function handleOpenNeedsConfirmationItem(item: NeedsConfirmationItem) {
+    const isAlreadyOpen =
+      activeReview !== null &&
+      ((item.noteId !== null && activeReview.noteId === item.noteId) ||
+        activeReview.clientRef === item.clientRef);
+    if (isAlreadyOpen) {
+      setScrollReviewTick((t) => t + 1);
+      return;
+    }
     reviewSeqRef.current += 1;
     setConfirmSuccess(null);
     setComposerError(null);
@@ -616,21 +639,23 @@ export function NotesWorkspace() {
       ) : null}
 
       {activeReview ? (
-        <NoteConfirmCard
-          key={activeReview.key}
-          noteId={activeReview.noteId}
-          clientRef={activeReview.clientRef}
-          noteType={activeReview.noteType}
-          noteText={activeReview.noteText}
-          initialEntries={activeReview.entries}
-          mode={activeReview.mode}
-          mlUnavailableMessage={activeReview.mlUnavailableMessage}
-          products={products}
-          onConfirmed={handleConfirmed}
-          onCancel={() => setActiveReview(null)}
-          onRecordMissingPurchase={handleRecordMissingPurchase}
-          onAdjustStock={(product) => setAdjustingProduct(product)}
-        />
+        <div ref={reviewAnchorRef} className="review-anchor">
+          <NoteConfirmCard
+            key={activeReview.key}
+            noteId={activeReview.noteId}
+            clientRef={activeReview.clientRef}
+            noteType={activeReview.noteType}
+            noteText={activeReview.noteText}
+            initialEntries={activeReview.entries}
+            mode={activeReview.mode}
+            mlUnavailableMessage={activeReview.mlUnavailableMessage}
+            products={products}
+            onConfirmed={handleConfirmed}
+            onCancel={() => setActiveReview(null)}
+            onRecordMissingPurchase={handleRecordMissingPurchase}
+            onAdjustStock={(product) => setAdjustingProduct(product)}
+          />
+        </div>
       ) : null}
 
       <section className="card form-stack" aria-labelledby="note-entry-heading">

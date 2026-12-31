@@ -3668,6 +3668,10 @@ textarea {
   text-transform: uppercase;
 }
 
+.review-anchor {
+  scroll-margin-top: 84px;
+}
+
 @media (min-width: 900px) {
   .btn.mobile-only-cta,
   .mobile-only-cta {
