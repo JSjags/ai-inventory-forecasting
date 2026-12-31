@@ -171,7 +171,7 @@ Aligned with **thesis Section 3.9** and **NDPA 2023** storage-limitation require
 
 | Date | Artefact Deleted | Consent Check / Scope | Deletion Method | Verified By |
 |---|---|---|---|---|
-| `[YYYY-MM-DD]` | Signed consent forms & Participant Code Key | All participants | Secure delete / paper shred | Jesse Abuaja |
-| `[YYYY-MM-DD]` | Collected notes (`retain_after_assessment == false`) & Label Studio copies | Non-retained participants | Secure delete | Jesse Abuaja |
-| `[YYYY-MM-DD]` | Re-keyed/stripped retained anonymised notes (`retain_after_assessment == true`) | Retained participants only | `participant_code` removed after key deletion | Jesse Abuaja |
-| `[YYYY-MM-DD]` | Usability timing sheets & individual `participants.csv` | All usability participants | Secure delete | Jesse Abuaja |
+| | Signed consent forms & Participant Code Key | All participants | Secure delete / paper shred | Jesse Abuaja |
+| | Collected notes (`retain_after_assessment == false`) & Label Studio copies | Non-retained participants | Secure delete | Jesse Abuaja |
+| | Re-keyed/stripped retained anonymised notes (`retain_after_assessment == true`) | Retained participants only | `participant_code` removed after key deletion | Jesse Abuaja |
+| | Usability timing sheets & individual `participants.csv` | All usability participants | Secure delete | Jesse Abuaja |

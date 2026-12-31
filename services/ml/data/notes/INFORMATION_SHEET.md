@@ -104,9 +104,9 @@ If you have any questions before, during, or after the study, or if you wish to 
 
 ---
 
-## 10. Nigerian Pidgin Oral Explanation Script (For Researcher Use)
+## 10. Nigerian Pidgin Oral Explanation Script
 
-> *Note to Researcher (Jesse): Use this script when explaining the study orally to participants who are more comfortable in Nigerian Pidgin. Speak naturally and respectfully, pause after each section to check understanding, and answer any questions before asking the participant to sign the Consent Form.*
+> *Oral Delivery Protocol: This script is read or spoken naturally in Nigerian Pidgin when explaining the study to participants who prefer Pidgin. After each section, the researcher pauses to verify understanding and answers any questions before requesting written or marked consent.*
 
 **1. Greeting & Who I Be**  
 "Good morning / afternoon Ma / Sir. My name na Jesse Abuaja. I be final year Computer Science student for Miva Open University, and my supervisor na Dr. Atanda Oladayo Gbenga. I wan explain small school research project wey I dey do, so you fit decide whether you wan join or not."
