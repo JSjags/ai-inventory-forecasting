@@ -2,10 +2,10 @@
 
 **Project Title:** AI-Powered Multilingual Inventory Forecasting and Restock Recommendation System for Small Retail Businesses  
 **Institution:** Miva Open University, BSc Computer Science (Final Year Project)  
-**Researcher:** Jesse Abuaja (Student Reg. No.: `30119163` | Matric No.: `2024/A/CSC/0143`)  
-**Researcher Contact:** `+234 704 562 1414` | `jesse.abuaja@miva.edu.ng`  
-**Project Supervisor:** Dr. Atanda Oladayo Gbenga (`atanda.gbenga@miva.edu.ng`)  
-**Document Version / Date:** `v1.1 (31 December 2026)`
+**Researcher:** Jesse Abuaja (Student Reg. No.: 30119163 | Matric No.: 2024/A/CSC/0143)  
+**Researcher Contact:** +234 704 562 1414 | jesse.abuaja@miva.edu.ng  
+**Project Supervisor:** Dr. Atanda Oladayo Gbenga (atanda.gbenga@miva.edu.ng)  
+**Document Version / Date:** v1.1 (31 December 2026)
 
 ---
 
@@ -62,7 +62,7 @@ There are **two parts (phases)** to this study. You may take part in **Phase 1 o
 
 Your privacy is protected in line with the **Nigeria Data Protection Act (NDPA) 2023**, which requires that data be collected lawfully with informed consent, used only for a clear purpose, and kept to the minimum necessary.
 
-- **No personal data stored with research records:** Your name will **not** be stored alongside your notes, task timings, comments, or SUS answers. Instead, you will be given a **participant code** (for example, `P01`). Your signed consent form and the code list (kept only so you can request withdrawal) are stored separately in password-protected / locked storage accessible only to the researcher (and the project supervisor if required for academic audit).
+- **No personal data stored with research records:** Your name will **not** be stored alongside your notes, task timings, comments, or SUS answers. Instead, you will be given a **participant code** (for example, P01). Your signed consent form and the code list (kept only so you can request withdrawal) are stored separately in password-protected / locked storage accessible only to the researcher (and the project supervisor if required for academic audit).
 - **Anonymisation before storage:** Before any note is saved into the research dataset, the researcher removes all personal names, customer or supplier names, phone numbers, exact shop names, and exact shop locations/addresses.
 - **No external AI during the usability session:** In the prototype app you test during Phase 2, notes are processed only by the project's own model on the project server; they are **never** sent to an external AI service.
 - **Reporting:** Only anonymised results and anonymised example notes (with all identifying details removed) may appear in the final year thesis or project presentation. Neither you nor your shop will be identifiable.
@@ -99,8 +99,8 @@ As part of the research evaluation, the researcher compares the project's own lo
 
 If you have any questions before, during, or after the study, or if you wish to withdraw your data, please contact:
 
-- **Researcher:** Jesse Abuaja (`+234 704 562 1414` | `jesse.abuaja@miva.edu.ng`)
-- **Project Supervisor:** Dr. Atanda Oladayo Gbenga (`atanda.gbenga@miva.edu.ng`)
+- **Researcher:** Jesse Abuaja (+234 704 562 1414 | jesse.abuaja@miva.edu.ng)
+- **Project Supervisor:** Dr. Atanda Oladayo Gbenga (atanda.gbenga@miva.edu.ng)
 
 ---
 
@@ -124,7 +124,7 @@ If you have any questions before, during, or after the study, or if you wish to 
 
 **5. Your Privacy (NDPA 2023)**  
 "We dey follow **Nigeria Data Protection Act 2023** rules to protect your privacy:
-- We no go write your name join your notes or your questionnaire answers. Instead, we go give you one code like `P01`. Your signed form go stay separate inside password-protected or locked place.
+- We no go write your name join your notes or your questionnaire answers. Instead, we go give you one code like P01. Your signed form go stay separate inside password-protected or locked place.
 - Before we save any note at all, I go check am and **commot any personal name, customer name, phone number, or exact shop address**.
 - When you dey test the app for the usability session, your notes no dey go outside to any external AI company; everything stay on our project server."
 

@@ -1,9 +1,9 @@
 # Anonymisation and Data-Handling SOP
 
 **Project:** AI-Powered Multilingual Inventory Forecasting and Restock Recommendation System for Small Retail Businesses  
-**Researcher:** Jesse Abuaja (BSc Computer Science, Miva Open University | Reg. No.: `30119163` | Matric No.: `2024/A/CSC/0143`)  
-**Supervisor:** Dr. Atanda Oladayo Gbenga  
-**Traces to:** Thesis Section 3.9, NFR5, `docs/SECURITY.md` §2, `docs/MULTILINGUAL.md` §6, `docs/tasks/E06-notes-dataset.md` (E06-S1), `docs/tasks/E13-usability-study.md`  
+**Researcher:** Jesse Abuaja (BSc Computer Science, Miva Open University | Reg. No.: 30119163 | Matric No.: 2024/A/CSC/0143)  
+**Supervisor:** Dr. Atanda Oladayo Gbenga (atanda.gbenga@miva.edu.ng)  
+**Reference:** Thesis Sections 3.5.5, 3.7.4, and 3.9; Non-Functional Requirement NFR5  
 **Legal Framework:** Nigeria Data Protection Act (NDPA) 2023 (Federal Republic of Nigeria, 2023)
 
 ---
@@ -12,11 +12,11 @@
 
 This Standard Operating Procedure (SOP) defines the mandatory steps for anonymising, storing, auditing, sharing, and deleting all human-participant data collected for this project:
 
-1. **Phase 1 (E06):** Everyday retail transaction notes (~10 notes per participating trader in English, Nigerian Pidgin, or mixed English/Pidgin).
-2. **Phase 2 (E13):** Usability evaluation data (task completion, task timing, participant comments, and 10-item System Usability Scale [SUS] responses).
+1. **Phase 1 (Sample Notes Collection):** Everyday retail transaction notes (~10 notes per participating trader in English, Nigerian Pidgin, or mixed English/Pidgin).
+2. **Phase 2 (Usability Evaluation):** Prototype evaluation data (task completion, task timing, participant comments, and 10-item System Usability Scale [SUS] responses).
 
 ### Mandatory Gate Before Any Contact
-> **No participant may be approached and no data may be collected until Dr. Atanda Oladayo Gbenga has reviewed and approved the study design, `INFORMATION_SHEET.md`, and `CONSENT_FORM.md`, and that approval is recorded with the date in `docs/ethics/APPROVAL.md`.**
+> **No participant may be approached and no data may be collected until Dr. Atanda Oladayo Gbenga has reviewed and approved the study design, Participant Information Sheet, and Participant Consent Form, and that approval is recorded with the date in the project ethics approval log.**
 
 ---
 
@@ -38,19 +38,19 @@ Identity records and research data **must never live in the same folder or repos
 
 | Store | Contents | Location & Access | Git Status |
 |---|---|---|---|
-| **1. Identity & Consent Store** | Signed `CONSENT_FORM.md` copies (paper or scanned PDF) and the **Participant Code Key** (`participant_code_key` mapping `P01` ↔ name, contact info for withdrawal requests, and consent flags). | Encrypted / password-protected folder outside the Git repo (e.g., encrypted local volume / password-protected archive) and locked physical folder for paper forms. Accessible only to Jesse Abuaja (and Dr. Atanda Oladayo Gbenga if required for academic audit). | **NEVER in Git** |
-| **2. Staging Quarantine (Temporary)** | Raw incoming notes exported from the collection form or transcribed from handwritten sheets **prior to scrubbing**. | Password-protected temporary local folder outside the Git repo. Deleted immediately after Step 6 below. | **NEVER in Git** |
-| **3. Research Notes Dataset** | **Anonymised** collected notes (plus synthetic notes), keyed by participant code only (`P01`, `P02`, …) for `StratifiedGroupKFold` group splitting (`docs/MULTILINGUAL.md` §5), with boolean consent flags (`gemini_consent`, `retain_after_assessment`). | `services/ml/data/notes/` on password-protected researcher machine. | **Gitignored** (per `services/ml/data/README.md`; only guidelines/config/templates are committed) |
+| **1. Identity & Consent Store** | Signed Participant Consent Forms (paper or scanned PDF) and the **Participant Code Key** (`participant_code_key` mapping P01 to name, contact info for withdrawal requests, and consent flags). | Encrypted / password-protected folder outside the Git repository (e.g., encrypted local volume / password-protected archive) and locked physical folder for paper forms. Accessible only to Jesse Abuaja (and Dr. Atanda Oladayo Gbenga if required for academic audit). | **NEVER in Git** |
+| **2. Staging Quarantine (Temporary)** | Raw incoming notes exported from the collection form or transcribed from handwritten sheets **prior to scrubbing**. | Password-protected temporary local folder outside the Git repository. Deleted immediately after Step 6 below. | **NEVER in Git** |
+| **3. Research Notes Dataset** | **Anonymised** collected notes (plus synthetic notes), keyed by participant code only (P01, P02, ...) for trader-grouped `StratifiedGroupKFold` splitting (Thesis §3.5.5), with boolean consent flags (`gemini_consent`, `retain_after_assessment`). | Local password-protected research dataset directory (`services/ml/data/notes/`). | **Excluded from Git** (gitignored; only guidelines and blank templates are tracked) |
 | **4. Usability Evaluation Data** | Coded task completion, timings, scrubbed comments, and SUS item scores. | `reports/usability/participants.csv` (participant codes only; zero PII). | Aggregate / coded research output |
 
 ---
 
 ## 4. Participant Coding Rules
 
-1. Assign each participant a sequential, zero-padded, non-meaningful code: `P01`, `P02`, `P03`, …
+1. Assign each participant a sequential, zero-padded, non-meaningful code: P01, P02, P03, ...
 2. **Never encode** initials, shop names, market/city names, phone digits, or birthdates into a participant code.
-3. Record the code on the signed `CONSENT_FORM.md` and in the separate password-protected **Participant Code Key** along with the two optional consent flags (`gemini_consent`, `retain_after_assessment`).
-4. Use only the participant code (`P01`, …) on note intake records (for trader-level group splitting in E06-S4), Label Studio metadata, and `reports/usability/participants.csv`.
+3. Record the code on the signed Participant Consent Form and in the separate password-protected **Participant Code Key** along with the two optional consent flags (`gemini_consent`, `retain_after_assessment`).
+4. Use only the participant code (P01, ...) on note intake records (for trader-level group splitting), Label Studio metadata, and `reports/usability/participants.csv`.
 
 ---
 
@@ -90,7 +90,7 @@ Run a secondary pattern scan over the scrubbed staging file before moving it int
 Every match must be manually reviewed and resolved (either scrubbed or confirmed to be a generic product/unit word, e.g., a product brand name).
 
 ### Step 5: Attach Consent Flags and Move to `services/ml/data/notes/`
-Store each verified anonymised note in JSONL format with explicit consent metadata derived from the participant's signed `CONSENT_FORM.md`:
+Store each verified anonymised note in JSONL format with explicit consent metadata derived from the participant's signed Participant Consent Form:
 
 ```json
 {
@@ -104,40 +104,40 @@ Store each verified anonymised note in JSONL format with explicit consent metada
 }
 ```
 
-- **Fail-safe default:** Both `gemini_consent` and `retain_after_assessment` **default to `false`**. Set either field to `true` **only** when the corresponding **YES** box is clearly ticked on the participant's signed `CONSENT_FORM.md`.
+- **Fail-safe default:** Both `gemini_consent` and `retain_after_assessment` **default to `false`**. Set either field to `true` **only** when the corresponding **YES** box is clearly ticked on the participant's signed Participant Consent Form.
 
 ### Step 6: Destroy Raw Staging Copy
 Immediately and permanently delete the raw unscrubbed intake file from the Staging Quarantine folder (and empty trash / delete temporary form export copies) once the anonymised notes are verified and saved in `services/ml/data/notes/`.
 
-### Step 7: Sharing with the Second Annotator (E06-S2 / E06-S5)
+### Step 7: Sharing with the Second Annotator
 - The second annotator (for the 30-note pilot and random 20% blind agreement sample) receives **only** the scrubbed note text and `note_id`, never raw intake files, never the Participant Code Key, and never consent forms.
-- Transfer the blind sample via a password-protected file or private Label Studio instance, and ask the second annotator to delete their local copy once agreement scoring (`pipelines/notes/agreement.py`) is complete.
+- Transfer the blind sample via a password-protected file or private Label Studio instance, and ask the second annotator to delete their local copy once inter-annotator agreement scoring (Cohen's kappa) is complete.
 
 ---
 
 ## 6. Verification Checklists
 
-### Checklist A: Before Any Note Enters `services/ml/data/notes/`
-- [ ] Supervisor approval is documented with date in `docs/ethics/APPROVAL.md`.
-- [ ] Signed `CONSENT_FORM.md` is filed in the separate Identity & Consent Store for this `participant_code`.
-- [ ] Manual line-by-line review completed: zero personal/trader names, customer/supplier names, phone numbers, emails, payment/account details, or exact shop names/addresses remain.
-- [ ] Automated regex + keyword scan run with zero unresolved hits.
-- [ ] Record uses `participant_code` only (no real name in content or filename).
-- [ ] `gemini_consent` and `retain_after_assessment` flags verified against the signed consent form (default `false`).
-- [ ] Raw/unscrubbed staging file permanently deleted.
+### Checklist A: Before Any Note Enters the Research Dataset
+☐ Supervisor approval is documented with date in the project ethics approval record.  
+☐ Signed Participant Consent Form is filed in the separate Identity & Consent Store for this `participant_code`.  
+☐ Manual line-by-line review completed: zero personal/trader names, customer/supplier names, phone numbers, emails, payment/account details, or exact shop names/addresses remain.  
+☐ Automated regex + keyword scan run with zero unresolved hits.  
+☐ Record uses `participant_code` only (no real name in content or filename).  
+☐ `gemini_consent` and `retain_after_assessment` flags verified against the signed consent form (default `false`).  
+☐ Raw/unscrubbed staging file permanently deleted.
 
 ### Checklist B: Before Any Note Is Sent to the Offline Gemini (Free Tier) Comparison Experiment
-- [ ] Experiment runs **strictly offline** (`APP_ENV=experiment`, `LLM_COMPARISON_ENABLED=true` locally; **never** enabled in deployed/production mode, per `docs/SECURITY.md` §2 and NFR5).
-- [ ] Experiment loader programmatically enforces: `(source == "synthetic") OR (source == "collected" AND gemini_consent == true)`.
-- [ ] Outgoing API payload sends **only the anonymised note text** (never `participant_code`, never metadata, never consent records).
-- [ ] Pre-flight spot-check of the filtered dataset confirms zero non-consenting participant notes and zero PII.
-- [ ] Run record logs exact Gemini model version, test date(s), and note counts (synthetic vs. consenting collected).
+☐ Experiment runs **strictly offline** (`APP_ENV=experiment`, `LLM_COMPARISON_ENABLED=true` locally; **never** enabled in deployed/production mode, per NFR5).  
+☐ Experiment loader programmatically enforces: `(source == "synthetic") OR (source == "collected" AND gemini_consent == true)`.  
+☐ Outgoing API payload sends **only the anonymised note text** (never `participant_code`, never metadata, never consent records).  
+☐ Pre-flight spot-check of the filtered dataset confirms zero non-consenting participant notes and zero PII.  
+☐ Run record logs exact Gemini model version, test date(s), and note counts (synthetic vs. consenting collected).
 
-### Checklist C: Before Usability Session Data Enters `reports/usability/participants.csv`
-- [ ] Signed `CONSENT_FORM.md` is on file in the separate Identity & Consent Store for the participant code.
-- [ ] Session used the pre-loaded **demo shop** (no real shop financials or customer data entered).
-- [ ] `participants.csv` records participant code, task completion, task times, and SUS scores only, with zero personal names or contact details.
-- [ ] Free-text participant comments have been reviewed and scrubbed of any names, shop names, or exact locations.
+### Checklist C: Before Usability Session Data Enters the Evaluation File
+☐ Signed Participant Consent Form is on file in the separate Identity & Consent Store for the participant code.  
+☐ Session used the pre-loaded **demo shop** (no real shop financials or customer data entered).  
+☐ `participants.csv` records participant code, task completion, task times, and SUS scores only, with zero personal names or contact details.  
+☐ Free-text participant comments have been reviewed and scrubbed of any names, shop names, or exact locations.
 
 ---
 
@@ -145,8 +145,8 @@ Immediately and permanently delete the raw unscrubbed intake file from the Stagi
 
 If a participant contacts the researcher to withdraw at any point:
 1. Locate their `participant_code` in the separate password-protected **Participant Code Key**.
-2. Permanently delete all notes linked to that `participant_code` from `services/ml/data/notes/` (including any train/val/test splits and Label Studio exports) and/or delete their row from `reports/usability/participants.csv`.
-3. If the dataset has not yet been frozen for final training/evaluation, regenerate splits (`E06-S4`) and `MANIFEST.json`.
+2. Permanently delete all notes linked to that `participant_code` from the research dataset directory (including any train/val/test splits and Label Studio exports) and/or delete their row from `reports/usability/participants.csv`.
+3. If the dataset has not yet been frozen for final training/evaluation, regenerate the train/validation/test splits and dataset manifest.
 4. Remove the participant's identity record from the Participant Code Key and destroy/delete their signed consent form.
 5. Confirm deletion to the participant. *(If withdrawal occurs after final thesis submission, inform the participant transparently that already-submitted aggregate statistics cannot be altered, while confirming that all stored individual records linked to their code have been deleted.)*
 
